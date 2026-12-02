@@ -201,3 +201,11 @@
 .sales-page .checkout-fields-muted{opacity:.7}
 .sales-page .checkout-legal{color:#c2b2cf!important}
 .sales-page .sales-demo-note{color:#c4b5d0!important}
+
+
+/* Unified demo login */
+.login-demo-accounts{margin-top:18px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#ffffff06}
+.login-demo-accounts>b{font-size:8px;letter-spacing:.12em;color:#c69af5}
+.login-demo-accounts p{font-size:10px;line-height:1.65;color:#c9bfd5;margin:10px 0 0}
+.login-demo-accounts p strong{color:#f2eaf8}
+.login-demo-accounts p span{color:#ffb77f;font-weight:700}

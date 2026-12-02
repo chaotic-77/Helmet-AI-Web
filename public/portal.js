@@ -30,6 +30,40 @@
   const loginScreen = $("#loginScreen");
   const dashboard = $("#clientDashboard");
   const adminDashboard = $("#adminDashboard");
+  const demoRole = sessionStorage.getItem("helmetaiDemoRole");
+
+  // Demo-only route gate. Production authentication must be enforced by the backend.
+  if (dashboard) {
+    if (demoRole !== "company") {
+      window.location.replace("/login");
+    } else {
+      loginScreen?.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+    }
+  }
+  if (adminDashboard && demoRole !== "admin") {
+    window.location.replace("/login");
+  }
+
+  const unifiedLogin = $("#unifiedLogin");
+  unifiedLogin?.addEventListener("submit", event => {
+    event.preventDefault();
+    const email = $("#unifiedEmail")?.value.trim().toLowerCase();
+    const password = $("#unifiedPassword")?.value;
+    const message = $("#unifiedLoginMessage");
+    const accounts = {
+      "empresa@helmetai.demo": { password: "EmpresaDemo2026!", role: "company", destination: "/construcciones-del-valle" },
+      "admin@helmetai.demo": { password: "AdminDemo2026!", role: "admin", destination: "/admin" }
+    };
+    const account = accounts[email];
+    if (!account || account.password !== password) {
+      if (message) message.textContent = "Correo o contraseña incorrectos. Utiliza una de las cuentas de demostración.";
+      return;
+    }
+    sessionStorage.setItem("helmetaiDemoRole", account.role);
+    window.location.assign(account.destination);
+  });
+
   // Company identity is read from the clean /:company route for demo display only.
   if (dashboard) {
     const reserved = new Set(["admin", "checkout", "client", "index", "portal", "favicon"]);
@@ -64,9 +98,13 @@
   });
 
   $("#exitDemo")?.addEventListener("click", () => {
-    dashboard?.classList.add("hidden");
-    loginScreen?.classList.remove("hidden");
-    window.scrollTo(0, 0);
+    sessionStorage.removeItem("helmetaiDemoRole");
+    window.location.assign("/login");
+  });
+
+  $("#adminLogout")?.addEventListener("click", () => {
+    sessionStorage.removeItem("helmetaiDemoRole");
+    window.location.assign("/login");
   });
 
   const adminOrClientNav = $("[data-section]");
