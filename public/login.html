@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0b13">
+  <title>Helmet AI | Iniciar sesión</title>
+  <link rel="stylesheet" href="./portal.css">
+</head>
+<body>
+<section class="login-shell">
+  <div class="login-aside">
+    <div>
+      <a class="brand" href="/"><span class="brand-mark">⬡</span><span>HELMET AI<small>INTELLIGENT SAFETY</small></span></a>
+      <span class="eyebrow" style="margin-top:42px"><i class="dot"></i> ACCESO A LA PLATAFORMA</span>
+      <h1>Una plataforma.<br><span class="gradient-text">Tu espacio de trabajo.</span></h1>
+      <p class="muted" style="max-width:490px">Accede al entorno de tu empresa o al centro de administración de Helmet AI.</p>
+    </div>
+    <div class="proof"><span>⌂ <b>Empresas</b></span><span>◉ <b>Supervisión</b></span><span>⚑ <b>Administración</b></span></div>
+  </div>
+  <div class="login-card-wrap">
+    <div class="login-card">
+      <a class="muted" href="/" style="font-size:10px">← Volver a Helmet AI</a>
+      <h2 style="font-size:27px;margin:24px 0 7px">Iniciar sesión</h2>
+      <p class="muted" style="font-size:12px">Introduce las credenciales de demostración.</p>
+      <form id="unifiedLogin">
+        <div class="field"><label for="unifiedEmail">CORREO ELECTRÓNICO</label><input id="unifiedEmail" type="email" placeholder="nombre@empresa.com" autocomplete="username" required></div>
+        <div class="field"><label for="unifiedPassword">CONTRASEÑA</label><input id="unifiedPassword" type="password" placeholder="Tu contraseña" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Entrar →</button>
+        <p class="login-message" id="unifiedLoginMessage" aria-live="polite"></p>
+      </form>
+      <div class="login-demo-accounts">
+        <b>CUENTAS DE DEMOSTRACIÓN</b>
+        <p><strong>Empresa</strong><br>empresa@helmetai.demo<br><span>EmpresaDemo2026!</span></p>
+        <p><strong>Administrador</strong><br>admin@helmetai.demo<br><span>AdminDemo2026!</span></p>
+      </div>
+      <p class="form-note" style="margin-top:15px">Acceso temporal de demostración. No es autenticación segura ni una cuenta real.</p>
+    </div>
+  </div>
+</section>
+<script src="./portal.js"></script>
+</body>
+</html>
