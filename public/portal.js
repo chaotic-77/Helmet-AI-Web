@@ -289,4 +289,61 @@
     });
   }
 
+  // Owner Control Center demo interactions (local-only; no server writes).
+  const adminModal = $("#adminModal"), adminForm = $("#adminModalForm"), adminFields = $("#adminModalFields");
+  const adminConfigs = {
+    company:{title:"Registrar empresa cliente",fields:[["company","Nombre de empresa","text"],["contact","Correo de contacto","email"],["phone","Teléfono","tel"],["sites","Instalaciones estimadas","number"]]},
+    lead:{title:"Registrar prospecto",fields:[["company","Empresa","text"],["contact","Persona de contacto","text"],["email","Correo","email"],["interest","Interés principal","text"]]},
+    subscription:{title:"Registrar suscripción o trial",fields:[["company","Empresa","text"],["type","Modalidad","text"],["start","Fecha de inicio","date"],["end","Fecha de finalización","date"]]},
+    team:{title:"Invitar miembro del equipo",fields:[["name","Nombre completo","text"],["email","Correo corporativo","email"],["role","Rol interno","text"]]}
+  };
+  const safeText = value => String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function openAdminModal(key) {
+    const config = adminConfigs[key]; if (!config || !adminModal) return;
+    adminModal.dataset.kind = key;
+    $("#adminModalTitle").textContent = config.title;
+    adminFields.innerHTML = config.fields.map(([name,label,type]) => "<div class='modal-field'><label>"+safeText(label.toUpperCase())+"</label><input name='"+name+"' type='"+type+"' required></div>").join("");
+    adminModal.classList.remove("hidden");
+    $("input",adminFields)?.focus();
+  }
+  function closeAdminModal(){adminModal?.classList.add("hidden");adminForm?.reset();}
+  $$("[data-admin-open]").forEach(button=>button.addEventListener("click",()=>openAdminModal(button.dataset.adminOpen)));
+  $("#adminModalClose")?.addEventListener("click",closeAdminModal);
+  $("#adminModalCancel")?.addEventListener("click",closeAdminModal);
+  adminModal?.addEventListener("click",event=>{if(event.target===adminModal)closeAdminModal();});
+  adminForm?.addEventListener("submit",event=>{
+    event.preventDefault();
+    const values=Object.fromEntries(new FormData(adminForm).entries()), kind=adminModal.dataset.kind;
+    const row=document.createElement("tr");
+    if(kind==="company"){
+      row.dataset.state="pending";
+      row.innerHTML="<td><b>"+safeText(values.company)+"</b><small>Nuevo registro demo</small></td><td>"+safeText(values.contact)+"</td><td><span class='status off'>Pendiente</span></td><td>"+safeText(values.sites)+"</td><td>Por configurar</td><td><button class='table-action' data-admin-action='company-detail'>Ver cuenta →</button></td>";
+      $("#customerRows")?.prepend(row);
+    } else if(kind==="lead"){
+      row.innerHTML="<td><b>"+safeText(values.company)+"</b><small>"+safeText(values.email)+"</small></td><td>"+safeText(values.interest)+"</td><td><span class='status off'>Nuevo</span></td><td>Hoy</td><td><button class='table-action' data-admin-action='seguimiento'>Registrar seguimiento →</button></td>";
+      $("#leadRows")?.prepend(row);
+    } else if(kind==="subscription"){
+      row.innerHTML="<td><b>"+safeText(values.company)+"</b></td><td>"+safeText(values.type)+"</td><td>"+safeText(values.start)+"</td><td>"+safeText(values.end)+"</td><td><span class='status warn'>Borrador</span></td><td><button class='table-action' data-admin-action='subscription-detail'>Ver detalle →</button></td>";
+      $("#subscriptionRows")?.prepend(row);
+    } else if(kind==="team"){
+      row.innerHTML="<td><b>"+safeText(values.name)+"</b></td><td>"+safeText(values.email)+"</td><td>"+safeText(values.role)+"</td><td>Según rol asignado</td><td><span class='status warn'>Invitación demo</span></td>";
+      $("#teamRows")?.prepend(row);
+    }
+    closeAdminModal();toast("Registro agregado únicamente a la vista de demostración.");
+  });
+  $$("[data-admin-go]").forEach(button=>button.addEventListener("click",()=>showAdminSection(button.dataset.adminGo)));
+  $$("[data-admin-filter]").forEach(button=>button.addEventListener("click",()=>{
+    $$("[data-admin-filter][data-target='"+button.dataset.target+"']").forEach(item=>item.classList.toggle("active",item===button));
+    $$("tr[data-state]",$("#"+button.dataset.target)).forEach(row=>row.classList.toggle("hidden",button.dataset.adminFilter!=="all"&&row.dataset.state!==button.dataset.adminFilter));
+  }));
+  $("#transactionFilter")?.addEventListener("change",event=>$$("tr[data-state]",$("#transactionRows")).forEach(row=>row.classList.toggle("hidden",event.target.value!=="all"&&row.dataset.state!==event.target.value)));
+  $("#globalCameraFilter")?.addEventListener("change",event=>$$("tr[data-state]",$("#globalCameraRows")).forEach(row=>row.classList.toggle("hidden",event.target.value!=="all"&&row.dataset.state!==event.target.value)));
+  $("#leadSearch")?.addEventListener("input",event=>$$("tr",$("#leadRows")).forEach(row=>row.classList.toggle("hidden",!row.textContent.toLowerCase().includes(event.target.value.toLowerCase()))));
+  $("#installationSearch")?.addEventListener("input",event=>$$("tr",$("#installationRows")).forEach(row=>row.classList.toggle("hidden",!row.textContent.toLowerCase().includes(event.target.value.toLowerCase()))));
+  document.addEventListener("click",event=>{
+    const action=event.target.closest("[data-admin-action]");if(!action)return;
+    const messages={seguimiento:"Seguimiento comercial registrado en esta demostración.","company-detail":"Cuenta seleccionada. El detalle se conectará al registro real.","subscription-detail":"Detalle seleccionado. Las condiciones contractuales se definirán más adelante.","export-transactions":"La exportación se habilitará al conectar las transacciones reales.","export-report":"El informe se generará con datos reales al conectar la plataforma.","installation-map":"La distribución geográfica se habilitará al registrar ubicaciones reales.","camera-capacity":"La capacidad simultánea se calculará con métricas reales de infraestructura."};
+    toast(messages[action.dataset.adminAction]||"Acción disponible en el flujo de demostración.");
+  });
+
 })();
