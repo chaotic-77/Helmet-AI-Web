@@ -1,154 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Helmet AI – Seguridad Inteligente</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b13">
+  <title>Helmet AI | Seguridad inteligente</title>
+  <meta name="description" content="Supervisión inteligente de seguridad industrial con visión por computadora y detección de uso de casco.">
+  <link rel="stylesheet" href="./portal.css">
 </head>
-
 <body>
-<div class="page-bg">
-
-  <!-- NAVBAR -->
-  <nav class="navbar" id="topbar">
-    <div class="container nav-inner">
-
-      <a class="corner-logo left" href="#">
-        <img src="/assets/ulacit-logo.png" alt="ULACIT">
-      </a>
-
-      <div class="nav-center">
-        <div class="brand">
-          <img class="brand-logo" src="/assets/ulacit-logo.png" alt="ULACIT">
-          <span class="title">Helmet AI</span>
-        </div>
-
-        <ul class="nav-links">
-          <li><button data-modal="modalProyecto">Proyecto</button></li>
-          <li><button data-modal="modalManual">Manual</button></li>
-          <li><button data-modal="modalEquipo">Equipo</button></li>
-        </ul>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="./index.html"><span class="brand-mark">⬡</span><span>HELMET AI<small>Intelligent safety platform</small></span></a>
+      <nav class="navlinks" aria-label="Navegación principal">
+        <a href="#plataforma">Plataforma</a><a href="#funciones">Funcionalidades</a><a href="#como-funciona">Cómo funciona</a><a href="#planes">Planes</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="./client.html">Acceso cliente</a>
+        <a class="btn btn-primary" href="#demo">Solicitar demostración <span>↗</span></a>
       </div>
-
-      <a class="corner-logo right" href="#">
-        <img src="/assets/ulacit-logo.png" alt="ULACIT">
-      </a>
-
-    </div>
-  </nav>
-
-  <!-- HERO -->
-  <header class="hero">
-    <div class="container hero-grid">
-
-      <div class="hero-left">
-        <div class="pill">Preview académico • Visión por computadora</div>
-        <h2>DETECCIÓN DE CASCOS CON IA</h2>
-        <p>Sistema web para identificar cascos de seguridad usando modelos YOLO.</p>
-        <div class="meta">ULACIT • Frontend (Vercel) + Backend (Render) • Dataset (Roboflow)</div>
-      </div>
-
-      <div class="hero-mini">
-        <div class="hero-mini__title">Flujo</div>
-        <div class="flow-steps">
-          <div class="flow-step">1) Subir</div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step">2) Analizar</div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step">3) Resultados</div>
-        </div>
-      </div>
-
     </div>
   </header>
 
-  <div class="container">
-
-    <section class="section">
-      <h3>Prueba el modelo</h3>
-
-      <div class="card">
-        <p class="card-subtitle">Sube una imagen y el modelo entrenado responderá si detecta casco.</p>
-
-        <div class="demo-row">
-          <input type="file" id="imageUpload" class="file-input" accept="image/*">
-          <label for="imageUpload" class="btn-secondary">Seleccionar imagen</label>
-          <button id="sendBtn" class="btn-primary">Detectar cascos</button>
-        </div>
-
-        <div id="result" class="result"></div>
-
-        <div class="preview-wrap">
-          <div class="preview-stage" id="previewStage">
-            <div class="scanline"></div>
-
-            <div class="image-canvas-wrap" id="imageCanvasWrap">
-              <img id="preview" alt="Vista previa">
-              <canvas id="overlay"></canvas>
-            </div>
-
-            <div class="preview-hint" id="previewHint">Tu imagen aparecerá aquí</div>
+  <main>
+    <section class="hero" id="plataforma">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="dot"></i> VISIÓN ARTIFICIAL PARA SEGURIDAD INDUSTRIAL</span>
+          <h1>La seguridad no debería depender de <span class="gradient-text">mirar una pantalla.</span></h1>
+          <p>Helmet AI transforma las cámaras de tu operación en una red inteligente de supervisión: detecta el uso de casco, identifica posibles incumplimientos y organiza la información por instalaciones, pisos y zonas.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#demo">Solicitar una demo <span>→</span></a>
+            <a class="btn btn-ghost" href="#funciones">Explorar la plataforma</a>
           </div>
+          <div class="proof"><span>✦ <b>Detección asistida por IA</b></span><span>⌖ <b>Gestión multicámara</b></span><span>▣ <b>Panel centralizado</b></span></div>
         </div>
-
+        <div class="hero-visual" aria-label="Vista conceptual del panel de cámaras">
+          <div class="visual-head"><strong>Centro de supervisión · Planta principal</strong><span class="live">● SISTEMA ACTIVO</span></div>
+          <div class="cam-grid">
+            <div class="cam-tile"><div class="cam-label"><b>CAM 01 · ACCESO NORTE</b><span>LIVE</span></div><div class="cam-scene">🏭</div><div class="detection">▰ Zona de acceso · Casco detectado</div></div>
+            <div class="cam-tile"><div class="cam-label"><b>CAM 02 · PRODUCCIÓN</b><span>LIVE</span></div><div class="cam-scene">👷</div><div class="detection">▰ Supervisión activa · 98.2%</div></div>
+            <div class="cam-tile"><div class="cam-label"><b>CAM 03 · PASILLO B</b><span>LIVE</span></div><div class="cam-scene">🏗️</div><div class="detection">▰ Seguimiento de zona</div></div>
+            <div class="cam-tile"><div class="cam-label"><b>CAM 04 · BODEGA</b><span>LIVE</span></div><div class="cam-scene">📦</div><div class="detection">▰ Flujo de detecciones</div></div>
+          </div>
+          <div class="visual-foot"><div class="mini-stat"><strong>24</strong><span>Cámaras registradas</span></div><div class="mini-stat"><strong>96.4%</strong><span>Cumplimiento observado</span></div><div class="mini-stat"><strong>03</strong><span>Alertas por revisar</span></div></div>
+        </div>
       </div>
     </section>
 
-  </div>
-
-  <!-- MODAL PROYECTO -->
-  <div class="modal" id="modalProyecto">
-    <div class="modal-content modal-slider">
-      <button class="close" type="button">&times;</button>
-      <h2>Proyecto</h2>
-
-      <div class="slider-container">
-        <button class="slider-btn prev" type="button" onclick="changeProjectSlide(-1)">❮</button>
-
-        <div class="slider-frame">
-          <img class="project-slide active" src="/assets/slide1.png" alt="Diapositiva 1 Helmet-AI">
-          <img class="project-slide" src="/assets/slide2.png" alt="Diapositiva 2 Helmet-AI">
-          <img class="project-slide" src="/assets/slide3.png" alt="Diapositiva 3 Helmet-AI">
+    <section class="section" id="funciones">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">UNA PLATAFORMA, TODA LA OPERACIÓN</span><h2>De cámaras aisladas a <span class="gradient-text">inteligencia operativa.</span></h2><p>Una vista común para supervisar instalaciones, organizar cámaras y convertir las detecciones en información útil para los equipos de seguridad.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="feature-icon">◉</div><h3>Detección de casco con IA</h3><p>Identificación de personas con casco y posibles incumplimientos mediante visión por computadora.</p></article>
+          <article class="feature-card"><div class="feature-icon">▦</div><h3>Gestión multicámara</h3><p>Visualiza cámaras en cuadrículas configurables y distribuye las vistas entre monitores.</p></article>
+          <article class="feature-card"><div class="feature-icon">⌖</div><h3>Ubicación y cobertura</h3><p>Organiza cámaras por empresa, edificio, piso, pasillo y zona; crea grupos de cobertura independientes.</p></article>
+          <article class="feature-card"><div class="feature-icon">⇄</div><h3>Correlación entre cámaras</h3><p>Relaciona detecciones entre puntos de vista para reducir conteos duplicados cuando existe correspondencia suficiente.</p></article>
+          <article class="feature-card"><div class="feature-icon">⚑</div><h3>Alertas y evidencias</h3><p>Consulta eventos, estados y evidencias para facilitar la revisión de incidentes.</p></article>
+          <article class="feature-card"><div class="feature-icon">⌘</div><h3>Fuentes de vídeo flexibles</h3><p>Integra cámaras IP y teléfonos que transmiten vídeo como cámaras dentro de la misma plataforma.</p></article>
         </div>
-
-        <button class="slider-btn next" type="button" onclick="changeProjectSlide(1)">❯</button>
       </div>
+    </section>
 
-      <div class="slider-dots">
-        <span class="slider-dot active" onclick="goToProjectSlide(0)"></span>
-        <span class="slider-dot" onclick="goToProjectSlide(1)"></span>
-        <span class="slider-dot" onclick="goToProjectSlide(2)"></span>
+    <section class="section" id="como-funciona">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">IMPLEMENTACIÓN</span><h2>Una operación conectada, <span class="gradient-text">paso a paso.</span></h2><p>La estructura de Helmet AI se adapta a la distribución real de cada instalación.</p></div>
+        <div class="workflow">
+          <article class="step"><div class="step-no">01 / CONECTAR</div><h3>Integra tus cámaras</h3><p>Conecta cámaras IP a la red local mediante infraestructura compatible, como switches PoE, y registra teléfonos como fuentes de vídeo.</p></article>
+          <article class="step"><div class="step-no">02 / ORGANIZAR</div><h3>Configura tu instalación</h3><p>Define edificios, pisos, ubicaciones, grupos de cobertura, zonas de detección y vistas de monitoreo.</p></article>
+          <article class="step"><div class="step-no">03 / SUPERVISAR</div><h3>Convierte vídeo en información</h3><p>Consulta detecciones, alertas y métricas desde el portal privado de tu empresa.</p></article>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- MODAL MANUAL -->
-  <div class="modal" id="modalManual">
-    <div class="modal-content">
-      <button class="close" type="button">&times;</button>
-      <h2>Manual de usuario</h2>
-      <p>
-        1. Selecciona una imagen.<br>
-        2. Presiona detectar.<br>
-        3. Observa el resultado del modelo.
-      </p>
-    </div>
-  </div>
+    <section class="section" id="planes">
+      <div class="wrap">
+        <div class="section-head"><span class="eyebrow">MODELO COMERCIAL</span><h2>Una solución que crece <span class="gradient-text">con tu operación.</span></h2><p>La capacidad, el número de cámaras y las condiciones comerciales se definen según las necesidades de cada instalación.</p></div>
+        <div class="pricing">
+          <article class="price-card"><span class="eyebrow">INICIO</span><h3>Evaluación</h3><div class="price">Trial <small>/ período de prueba</small></div><p>Conoce la plataforma y valida el flujo de trabajo en una instalación piloto.</p><ul><li>Acceso al portal de empresa</li><li>Configuración inicial</li><li>Evaluación de cámaras y zonas</li></ul><a class="btn btn-ghost" href="#demo">Solicitar trial</a></article>
+          <article class="price-card featured"><span class="eyebrow">OPERACIÓN</span><h3>Plan empresarial</h3><div class="price">A medida <small>/ según alcance</small></div><p>Una implementación dimensionada para la operación y sus necesidades de supervisión.</p><ul><li>Gestión de instalaciones y cámaras</li><li>Monitoreo y eventos</li><li>Roles y usuarios de empresa</li></ul><a class="btn btn-primary" href="#demo">Consultar plan</a></article>
+          <article class="price-card"><span class="eyebrow">ESCALA</span><h3>Multiinstalación</h3><div class="price">Personalizado</div><p>Para organizaciones que necesitan administrar múltiples sedes y operaciones.</p><ul><li>Varias instalaciones</li><li>Administración centralizada</li><li>Configuración escalable</li></ul><a class="btn btn-ghost" href="#demo">Hablar con ventas</a></article>
+        </div>
+      </div>
+    </section>
 
-  <!-- MODAL EQUIPO -->
-  <div class="modal" id="modalEquipo">
-    <div class="modal-content equipo">
-      <img src="/assets/ulacit-logo.png" class="equipo-logo" alt="ULACIT">
-      <h2>Equipo del proyecto</h2>
-      <p>Esteban Zamora Villalobos</p>
-      <p>Luis Sanabria Suazo</p>
-      <p>Ian Montero Rodríguez</p>
-      <button class="close" type="button">&times;</button>
-    </div>
-  </div>
+    <section class="section" id="demo">
+      <div class="wrap"><div class="cta-band"><div><span class="eyebrow">SIGUIENTE PASO</span><h2 style="margin:12px 0 8px">Hablemos de la seguridad de tu operación.</h2><p class="muted" style="margin:0;font-size:13px">Solicita una demostración o una evaluación inicial de tu instalación.</p></div><a class="btn btn-primary" href="mailto:ventas@helmet-ai.example?subject=Solicitud%20de%20demostraci%C3%B3n%20Helmet%20AI">Solicitar demostración ↗</a></div></div>
+    </section>
+  </main>
 
-  <script src="./main.js"></script>
-</div>
+  <footer class="footer"><div class="wrap footer-inner"><span>© 2026 Helmet AI · Plataforma de supervisión inteligente</span><span><a href="./client.html">Acceso de clientes</a>　·　<a href="./admin.html">Administración</a></span></div></footer>
 </body>
 </html>
