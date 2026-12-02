@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b13"><title>Helmet AI | Portal de empresa</title><link rel="stylesheet" href="./portal.css"></head>
+<body>
+<section class="login-shell" id="loginScreen">
+  <div class="login-aside">
+    <div><a class="brand" href="./index.html"><span class="brand-mark">⬡</span><span>HELMET AI<small>CLIENT WORKSPACE</small></span></a><span class="eyebrow" style="margin-top:42px"><i class="dot"></i> PORTAL DE EMPRESA</span><h1>Tu operación.<br><span class="gradient-text">Bajo supervisión.</span></h1><p class="muted" style="max-width:490px">Accede al centro de monitoreo, administra tus instalaciones y consulta las detecciones de seguridad desde un solo lugar.</p></div>
+    <div class="proof"><span>⌂ <b>Instalaciones</b></span><span>◉ <b>Cámaras</b></span><span>⚑ <b>Alertas</b></span></div>
+  </div>
+  <div class="login-card-wrap"><div class="login-card">
+    <a class="muted" href="./index.html" style="font-size:10px">← Volver a Helmet AI</a>
+    <h2 style="font-size:27px;margin:24px 0 7px">Bienvenido</h2><p class="muted" style="font-size:12px">Ingresa con las credenciales de tu empresa.</p>
+    <form id="clientLogin">
+      <div class="field"><label for="email">CORREO ELECTRÓNICO</label><input id="email" type="email" placeholder="nombre@empresa.com" autocomplete="username" required></div>
+      <div class="field"><label for="password">CONTRASEÑA</label><input id="password" type="password" placeholder="Tu contraseña" autocomplete="current-password" required></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin:12px 0 17px"><label style="color:var(--muted)"><input type="checkbox" style="accent-color:var(--purple)"> Recordarme</label><a href="#" id="forgotLink" class="muted-link">¿Olvidaste tu contraseña?</a></div>
+      <button class="btn btn-primary" type="submit" style="width:100%">Iniciar sesión →</button>
+      <p class="login-message" id="loginMessage" aria-live="polite"></p>
+    </form>
+    <div style="border-top:1px solid var(--line);padding-top:16px;margin-top:10px"><p class="form-note">¿Tu empresa está en período de prueba? Utiliza las credenciales que recibió el administrador de tu organización.</p><button class="btn btn-ghost" id="demoAccess" style="width:100%;margin-top:12px">Explorar interfaz de demostración</button></div>
+    <p class="form-note" style="margin-top:17px">La autenticación real por correo y contraseña se conectará a Supabase antes de habilitar el acceso de producción.</p>
+  </div></div>
+</section>
+
+<div class="portal-layout hidden" id="clientDashboard">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><a class="brand" href="./index.html"><span class="brand-mark">⬡</span><span>HELMET AI<small>CLIENT WORKSPACE</small></span></a></div>
+    <div class="side-section">Supervisión</div>
+    <nav class="side-nav">
+      <a class="active" href="#overview" data-section="overview"><span class="ico">▦</span> Resumen</a>
+      <a href="#live" data-section="live"><span class="ico">◉</span> Monitoreo en vivo</a>
+      <a href="#events" data-section="events"><span class="ico">⚑</span> Eventos y alertas</a>
+      <a href="#reports" data-section="reports"><span class="ico">▥</span> Informes</a>
+    </nav>
+    <div class="side-section">Instalación</div>
+    <nav class="side-nav">
+      <a href="#buildings" data-section="buildings"><span class="ico">⌂</span> Edificios y pisos</a>
+      <a href="#locations" data-section="locations"><span class="ico">⌖</span> Zonas y ubicaciones</a>
+      <a href="#cameras" data-section="cameras"><span class="ico">◉</span> Cámaras</a>
+      <a href="#groups" data-section="groups"><span class="ico">▦</span> Grupos de cobertura</a>
+      <a href="#monitors" data-section="monitors"><span class="ico">▣</span> Monitores</a>
+      <a href="#network" data-section="network"><span class="ico">⌘</span> Red y dispositivos</a>
+    </nav>
+    <div class="side-bottom"><div class="user-mini"><div class="avatar">CV</div><div><strong>Construcciones del Valle</strong><div class="muted">Empresa · Demo</div></div></div><button class="btn btn-ghost btn-sm" id="exitDemo" style="width:100%;margin-top:13px">Salir de demostración</button></div>
+  </aside>
+  <main class="main-area">
+    <header class="dash-top"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" data-menu-toggle aria-label="Abrir menú">☰</button><span class="crumb">CLIENTE　/　CONSTRUCCIONES DEL VALLE　/　CENTRO DE MONITOREO</span></div><div class="dash-actions"><span class="status warn">MODO DEMO</span><button class="icon-btn" aria-label="Notificaciones">♧</button><div class="avatar">CV</div></div></header>
+    <div class="dash-content">
+      <div class="page-title"><div><h1>Centro de monitoreo</h1><p>Edificio principal · Vista general de seguridad.</p></div><div class="chips"><button class="chip active" data-monitor="1">Monitor 01</button><button class="chip" data-monitor="2">Monitor 02</button><button class="chip" data-monitor="3">Monitor 03</button></div></div>
+      <div class="panel" style="margin-bottom:15px;border-color:rgba(244,123,32,.28);background:rgba(244,123,32,.06)"><strong style="font-size:11px;color:var(--orange-2)">Modo de demostración</strong><p class="muted" style="font-size:10px;margin:4px 0 0">Estas cámaras y métricas son ilustrativas; no son transmisiones reales. El acceso y los streams se integrarán con autenticación y servicios de vídeo.</p></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Cámaras en línea</span><span>◉</span></div><div class="stat-value">12 / 14</div><div class="stat-note">2 requieren atención</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Detecciones hoy</span><span>⌖</span></div><div class="stat-value">1,284</div><div class="stat-note">Actividad de ejemplo</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Alertas por revisar</span><span>⚑</span></div><div class="stat-value">03</div><div class="stat-note" style="color:var(--orange-2)">Revisión pendiente</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Cumplimiento observado</span><span>✓</span></div><div class="stat-value">96.4%</div><div class="stat-note">Métrica ilustrativa</div></article>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><div><h3>Vista multicámara</h3><span>Edificio principal / Piso 1 / Pasillo norte y producción</span></div><div class="chips"><button class="chip active" data-layout="4">2 × 2</button><button class="chip" data-layout="1">1 × 1</button><button class="chip" data-layout="9">3 × 3</button><button class="chip" data-layout="16">4 × 4</button></div></div>
+        <div class="camera-toolbar"><div class="chips"><button class="chip active" data-group="all">Todas</button><button class="chip" data-group="north">Pasillo norte</button><button class="chip" data-group="production">Producción</button></div><span class="muted" style="font-size:9px">Grupo de cobertura: Planta principal</span></div>
+        <div class="camera-grid" id="cameraGrid">
+          <article class="camera-card" data-camera-group="north"><div class="camera-view"><span class="cam-badge">CAM-001 · ACCESO NORTE</span><span class="cam-badge right">● EN LÍNEA</span>🏭</div><div class="camera-meta"><div><strong>Acceso norte</strong><small>Edificio A · Piso 1 · Puerta principal</small></div><span class="status">Activa</span></div></article>
+          <article class="camera-card" data-camera-group="north"><div class="camera-view"><span class="cam-badge">CAM-002 · PASILLO NORTE</span><span class="cam-badge right">● EN LÍNEA</span>🚶</div><div class="camera-meta"><div><strong>Pasillo norte</strong><small>Edificio A · Piso 1 · Tramo B</small></div><span class="status">Activa</span></div></article>
+          <article class="camera-card" data-camera-group="production"><div class="camera-view"><span class="cam-badge">CAM-003 · PRODUCCIÓN</span><span class="cam-badge right">● EN LÍNEA</span>👷</div><div class="camera-meta"><div><strong>Línea de producción</strong><small>Edificio A · Piso 1 · Zona industrial</small></div><span class="status">Activa</span></div></article>
+          <article class="camera-card" data-camera-group="production"><div class="camera-view"><span class="cam-badge">CAM-004 · BODEGA</span><span class="cam-badge right" style="color:#ffd27c">● REVISAR</span>📦</div><div class="camera-meta"><div><strong>Bodega central</strong><small>Edificio A · Piso 1 · Almacén</small></div><span class="status warn">Atención</span></div></article>
+        </div>
+        <p class="muted" style="font-size:9px;margin:13px 0 0">La cuadrícula y la asignación de vistas son independientes de la ubicación física y de los grupos de cobertura.</p>
+      </section>
+      <div class="dash-grid" style="margin-top:15px">
+        <section class="panel"><div class="panel-head"><h3>Organización de cámaras</h3><span>Conceptos independientes</span></div><div class="list-rows"><div class="list-row"><div><strong>Ubicación física</strong><div class="muted">Edificio → Piso → Zona → Pasillo</div></div><span class="status">14 cámaras</span></div><div class="list-row"><div><strong>Grupos de cobertura</strong><div class="muted">Cámaras que observan áreas relacionadas</div></div><span class="status">04 grupos</span></div><div class="list-row"><div><strong>Distribución en monitores</strong><div class="muted">Cuadrículas independientes por estación</div></div><span class="status">03 monitores</span></div><div class="list-row"><div><strong>Seguimiento multicámara</strong><div class="muted">Correlación de detecciones entre vistas</div></div><span class="status warn">Configurar</span></div></div></section>
+        <section class="panel"><div class="panel-head"><h3>Fuentes de vídeo</h3><span>Inventario de ejemplo</span></div><div class="list-rows"><div class="list-row"><span>📹 Cámaras IP · Ethernet/PoE</span><strong>10</strong></div><div class="list-row"><span>📱 Teléfonos como cámaras</span><strong>02</strong></div><div class="list-row"><span>▣ Switches PoE registrados</span><strong>02</strong></div><div class="list-row"><span>◌ Fuentes desconectadas</span><strong style="color:var(--orange)">02</strong></div></div><p class="form-note" style="margin-top:14px">Los teléfonos se registran como cámaras; no como una categoría de dispositivo de usuario independiente.</p></section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="./portal.js"></script>
+</body></html>
