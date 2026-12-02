@@ -1,0 +1,21 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+
+# Supabase local temporary state
+supabase/.temp/
+
+# Node.js
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Local editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db
