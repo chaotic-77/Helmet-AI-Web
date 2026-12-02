@@ -30,6 +30,20 @@
   const loginScreen = $("#loginScreen");
   const dashboard = $("#clientDashboard");
   const adminDashboard = $("#adminDashboard");
+  // Company identity is read from the clean /:company route for demo display only.
+  if (dashboard) {
+    const reserved = new Set(["admin", "checkout", "client", "index", "portal", "favicon"]);
+    const slug = decodeURIComponent(window.location.pathname.split("/").filter(Boolean)[0] || "");
+    if (slug && !reserved.has(slug.toLowerCase())) {
+      const companyName = slug.split("-").filter(Boolean).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+      const sidebarName = $("#companyNameSidebar");
+      const crumbName = $("#companyNameCrumb");
+      if (sidebarName) sidebarName.textContent = companyName;
+      if (crumbName) crumbName.textContent = companyName.toUpperCase();
+      document.title = "Helmet AI | " + companyName;
+    }
+  }
+
 
   login?.addEventListener("submit", event => {
     event.preventDefault();
