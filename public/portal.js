@@ -248,8 +248,8 @@
   const checkoutForm = $("#checkoutForm");
   if (checkoutForm) {
     const params = new URLSearchParams(window.location.search);
-    const requested = params.get("flow") === "trial" ? "trial" : params.get("plan");
-    if (["business", "multi-site"].includes(requested)) {
+    const requested = params.get("flow") === "proposal" ? "proposal" : params.get("flow") === "trial" ? "trial" : params.get("plan");
+    if (["proposal"].includes(requested)) {
       const radio = $('input[name="flow"][value="' + requested + '"]', checkoutForm);
       if (radio) radio.checked = true;
     }
@@ -257,8 +257,7 @@
       const selected = $('input[name="flow"]:checked', checkoutForm)?.value || "trial";
       const details = {
         trial: ["Evaluación Helmet AI", "Solicitud para iniciar una evaluación de la plataforma.", "Trial"],
-        business: ["Plan empresarial", "Solicitud de propuesta para una operación empresarial.", "A medida"],
-        "multi-site": ["Plan multiinstalación", "Solicitud para evaluar varias sedes o instalaciones.", "Personalizado"]
+        proposal: ["Propuesta comercial Helmet AI", "Solicitud para conversar sobre el alcance del servicio para mi empresa.", "Propuesta"]
       }[selected];
       $("#summaryTitle").textContent = details[0];
       $("#summaryDescription").textContent = details[1];
