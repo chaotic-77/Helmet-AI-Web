@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b13">
+  <title>Registro y contratación | Helmet AI</title>
+  <meta name="description" content="Registro, selección de plan y proceso de contratación de Helmet AI.">
+  <link rel="stylesheet" href="./portal.css">
+  <style>
+    .checkout-wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}
+    .checkout-head{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
+    .checkout-grid{display:grid;grid-template-columns:1fr 390px;gap:24px;margin-top:34px;align-items:start}
+    .checkout-panel{border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.03);padding:26px}
+    .checkout-panel h1{font-size:32px;margin:12px 0}.checkout-panel h2{font-size:18px;margin:0 0 16px}
+    .checkout-panel p{color:var(--muted);font-size:12px;line-height:1.7}
+    .checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+    .checkout-fields .wide{grid-column:1/-1}
+    .checkout-fields input,.checkout-fields select{width:100%;border:1px solid var(--line);border-radius:10px;background:#0e0c15;color:white;padding:12px 13px;outline:none}
+    .checkout-fields input:focus,.checkout-fields select:focus{border-color:var(--purple-2)}
+    .checkout-fields label{display:block;font-size:10px;color:#c9c1d3;font-weight:750;margin-bottom:7px}
+    .checkout-fields .field{margin:10px 0}
+    .choice{display:flex;gap:12px;align-items:flex-start;padding:15px;border:1px solid rgba(154,105,232,.3);border-radius:13px;background:rgba(109,54,181,.1);margin:16px 0}
+    .choice input{margin-top:4px;accent-color:var(--orange)}
+    .choice strong{display:block;font-size:12px}.choice small{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:4px}
+    .secure-note{border-top:1px solid var(--line);margin-top:18px;padding-top:15px;color:var(--muted);font-size:10px;line-height:1.6}
+    .summary-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+    .summary-line strong{color:#fff}.summary-total{font-size:19px;font-weight:850;padding-top:18px}
+    .checkout-message{min-height:20px;color:var(--orange);font-size:11px;margin-top:12px}
+    @media(max-width:780px){.checkout-grid{grid-template-columns:1fr}.checkout-head{align-items:flex-start;flex-direction:column}.checkout-panel{padding:20px}}
+    @media(max-width:440px){.checkout-fields{grid-template-columns:1fr}.checkout-fields .wide{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap nav">
+    <a class="brand" href="./index.html"><span class="brand-mark">⬡</span><span>HELMET AI<small>Intelligent safety platform</small></span></a>
+    <a class="btn btn-ghost" href="./index.html">← Volver a información del producto</a>
+  </div></header>
+  <main class="checkout-wrap">
+    <div class="checkout-head"><div><span class="eyebrow">REGISTRO Y CONTRATACIÓN</span><h1 style="font-size:30px;margin:12px 0 4px">Prepara tu espacio de trabajo</h1><p class="muted" style="font-size:12px;margin:0">Registra el correo de la cuenta y selecciona cómo deseas comenzar.</p></div><span class="muted" style="font-size:11px">Paso 1 de 2 · Datos de cuenta</span></div>
+    <div class="checkout-grid">
+      <section class="checkout-panel">
+        <h2>1. Datos de la cuenta</h2>
+        <form id="checkoutForm">
+          <div class="checkout-fields">
+            <div class="field wide"><label for="email">Correo electrónico de la empresa</label><input id="email" name="email" type="email" autocomplete="email" placeholder="nombre@empresa.com" required></div>
+            <div class="field wide"><label for="company">Nombre de la empresa</label><input id="company" name="company" autocomplete="organization" placeholder="Nombre de la organización" required></div>
+          </div>
+          <h2 style="margin-top:22px">2. Método de pago</h2>
+          <p>La información de pago se solicitará para asociar un método válido a la cuenta y gestionar la suscripción según las condiciones del plan.</p>
+          <div class="checkout-fields">
+            <div class="field wide"><label for="cardName">Nombre del titular</label><input id="cardName" autocomplete="cc-name" placeholder="Como aparece en la tarjeta" required></div>
+            <div class="field wide"><label for="cardNumber">Número de tarjeta</label><input id="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="•••• •••• •••• ••••" required></div>
+            <div class="field"><label for="expiry">Vencimiento</label><input id="expiry" autocomplete="cc-exp" placeholder="MM/AA" required></div>
+            <div class="field"><label for="cvc">Código de seguridad</label><input id="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" required></div>
+          </div>
+          <label class="choice" for="trial">
+            <input id="trial" type="checkbox" checked>
+            <span><strong>Quiero comenzar con el período de prueba (trial)</strong><small>El inicio del trial y cualquier cobro posterior dependerán de las condiciones que se mostrarán antes de confirmar.</small></span>
+          </label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Continuar con el registro seguro →</button>
+          <div class="checkout-message" id="checkoutMessage" role="status" aria-live="polite"></div>
+          <div class="secure-note">Prototipo de interfaz: el procesamiento de tarjetas, tokenización, validación del pago y activación del trial todavía no están conectados. No introduzcas datos reales de tarjeta en esta versión. Cuando se integre el proveedor de pagos, los datos sensibles se capturarán directamente en sus campos seguros y no en nuestro servidor.</div>
+        </form>
+      </section>
+      <aside class="checkout-panel">
+        <span class="eyebrow">RESUMEN</span><h2 style="margin-top:14px">Tu selección</h2>
+        <div class="summary-line"><span>Modalidad</span><strong id="summaryMode">Período de prueba</strong></div>
+        <div class="summary-line"><span>Plan</span><strong id="summaryPlan">Evaluación inicial</strong></div>
+        <div class="summary-line"><span>Cuenta</span><strong>1 empresa</strong></div>
+        <div class="summary-line summary-total"><span>Total hoy</span><strong>Por confirmar</strong></div>
+        <p style="margin-top:18px">No mostramos precios ni fechas de cobro inventados. Las condiciones finales aparecerán aquí cuando estén definidos los planes comerciales y conectado el proveedor de pagos.</p>
+        <a class="btn btn-ghost" style="width:100%;margin-top:10px" href="./index.html#planes">Revisar características y planes</a>
+      </aside>
+    </div>
+  </main>
+  <script src="./checkout.js"></script>
+</body>
+</html>
