@@ -14,3 +14,7 @@
 @media(max-width:1050px){.coverage-grid,.monitor-cards{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.client-overview-grid,.module-grid{grid-template-columns:1fr}.zone-grid{grid-template-columns:repeat(2,1fr)}.network-flow{gap:7px;padding:12px}.network-flow article{min-width:0;flex:1;padding:12px 6px}.network-flow article>b{font-size:12px}.network-flow article>small{font-size:8px}.network-arrow{font-size:15px}.demo-banner{align-items:flex-start;flex-direction:column;gap:4px}.page-title{align-items:flex-start;gap:12px;flex-direction:column}}
 @media(max-width:560px){.coverage-grid,.monitor-cards{grid-template-columns:1fr}.zone-grid{grid-template-columns:1fr 1fr}.quick-grid{grid-template-columns:1fr 1fr}.data-table{min-width:650px}.network-flow article>span{font-size:7px}.network-flow article>small{display:none}.modal-actions{flex-direction:column-reverse}.modal-actions button{width:100%}}
+
+/* Owner control center module visibility */
+.admin-section{display:none}.admin-section.active{display:block}
+.admin-section>.panel{margin-top:15px}.admin-section .inline-actions .active{border-color:#9365c8;background:#8b5ac51c;color:#d9c2f3}
