@@ -18,3 +18,59 @@
 /* Owner control center module visibility */
 .admin-section{display:none}.admin-section.active{display:block}
 .admin-section>.panel{margin-top:15px}.admin-section .inline-actions .active{border-color:#9365c8;background:#8b5ac51c;color:#d9c2f3}
+
+
+/* Helmet AI unified dark visual system: charcoal, violet and amber */
+.sales-page{
+  --sales-ink:#f1ebf8;--sales-muted:#aaa0b8;--sales-paper:#100d18;--sales-white:#1a1524;
+  --sales-purple:#9b70df;--sales-orange:#ff923f;
+  background:
+    radial-gradient(ellipse at 14% 0%,rgba(113,66,174,.19),transparent 35%),
+    radial-gradient(ellipse at 92% 16%,rgba(239,119,43,.10),transparent 28%),
+    #100d18;color:#f1ebf8;
+}
+.sales-page .topbar{background:rgba(15,12,22,.88);border-color:#ffffff12}
+.sales-page .navlinks{color:#d2c7df}
+.sales-page .navlinks a:hover{color:#ffad70}
+.sales-page .sales-hero{background:radial-gradient(ellipse at 82% 12%,rgba(127,83,183,.23),transparent 38%),linear-gradient(180deg,#171222,#100d18);border-bottom:1px solid #ffffff0c}
+.sales-page .sales-hero h1,.sales-page .sales-section-heading h2{color:#f5effb}
+.sales-page .sales-hero p,.sales-page .sales-section-heading p{color:#b8aec5}
+.sales-page .sales-proof-strip{background:#15111f;border-color:#ffffff12;color:#d9d0e3}
+.sales-page .sales-proof-strip b{color:#ffad70}
+.sales-page .sales-feature-grid article,.sales-page .sales-pricing article,.sales-page .sales-faq-list details,
+.sales-page .checkout-card,.sales-page .checkout-summary{
+  background:linear-gradient(150deg,#211a2e,#191421);border:1px solid #ffffff13;color:#eee7f5;
+  box-shadow:0 15px 42px rgba(0,0,0,.20)
+}
+.sales-page .sales-feature-grid article p,.sales-page .sales-pricing article p,
+.sales-page .sales-faq-list details p,.sales-page .checkout-summary p{color:#b9afc5}
+.sales-page .sales-feature-icon,.sales-page .checkout-step>span{background:linear-gradient(145deg,#55347b,#322343);color:#e5caff}
+.sales-page .sales-process{background:linear-gradient(115deg,#241833,#17121f 65%,#2a1b20);border-top:1px solid #ffffff10;border-bottom:1px solid #ffffff10}
+.sales-page .sales-steps article{background:#ffffff07;border-color:#ffffff18}
+.sales-page .sales-pricing .sales-plan-featured{background:linear-gradient(150deg,#2a2038,#211723);border-color:#9a70d4;box-shadow:0 18px 50px #0006}
+.sales-page .sales-plan-label,.sales-page .sales-kicker{color:#ffab6b}
+.sales-page .sales-price{color:#f4eafa}
+.sales-page .sales-pricing li::marker{color:#ff923f}
+.sales-page .sales-faq-list details{background:#1b1626}
+.sales-page .sales-faq-list summary{color:#f0e8f7}
+.sales-page .sales-bottom-cta{background:#120e1a}
+.sales-page .sales-bottom-cta .sales-wrap{background:linear-gradient(110deg,#2c2040,#33221e);border-color:#ffffff18}
+.sales-page .sales-footer{background:#0c0a12;border-color:#ffffff12;color:#a79caf}
+.sales-page .sales-btn-outline{background:#21192e;border-color:#775a98;color:#e8d9f8}
+.sales-page .sales-btn-outline:hover{background:#30213f;border-color:#aa7be0}
+.sales-page .sales-btn-primary{background:linear-gradient(110deg,#f28a3b,#ffad61);color:#241308!important;box-shadow:0 9px 26px #ed79272b}
+.sales-page .checkout-fields input,.sales-page .checkout-fields select{
+  background:#100d18;color:#f3edf8;border-color:#ffffff20
+}
+.sales-page .checkout-fields input::placeholder{color:#82788e}
+.sales-page .checkout-option{background:#171220;border-color:#ffffff18;color:#eee7f5}
+.sales-page .checkout-option small{color:#aaa0b7}
+.sales-page .checkout-option:has(input:checked){border-color:#a77be0;background:#30213f}
+.sales-page .checkout-payment-placeholder,.sales-page .checkout-summary-note{background:#21192c;border-color:#ffffff16;color:#bdb1cb}
+.sales-page .checkout-legal,.sales-page .checkout-note{color:#a79caf}
+.sales-page .gradient-text{background:linear-gradient(100deg,#f7efff 8%,#c69bfa 55%,#ffad70);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sales-page .sales-mark{background:linear-gradient(140deg,#a77be0,#603b8b);box-shadow:0 8px 25px #7143a633}
+.sales-page .sales-product{box-shadow:0 28px 70px #0008}
+.sales-page .sales-proof-strip span{color:#c8bed3}
+.sales-page .sales-pricing .sales-plan-featured .sales-btn-primary{margin-top:auto}
+@media(max-width:760px){.sales-page .sales-hero{padding-top:48px}.sales-page .sales-bottom-cta .sales-wrap{align-items:flex-start;flex-direction:column}}
