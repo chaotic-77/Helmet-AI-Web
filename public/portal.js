@@ -54,21 +54,37 @@
     window.scrollTo(0, 0);
   });
 
-  const adminOrClientNav = $$("[data-section]");
+  const adminOrClientNav = $("[data-section]");
+  function showClientSection(name) {
+    if (!dashboard) return;
+    const target = $("#section-" + name);
+    if (!target) return;
+    $(".client-section", dashboard).forEach(section => section.classList.toggle("active", section === target));
+    adminOrClientNav.forEach(item => item.classList.toggle("active", item.dataset.section === name));
+    const title = target.dataset.title || target.querySelector("h1")?.textContent || name;
+    if ($("#crumbSection")) $("#crumbSection").textContent = title.toUpperCase();
+    $("#sidebar")?.classList.remove("open");
+    if (window.location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
   adminOrClientNav.forEach(link => {
     link.addEventListener("click", event => {
       event.preventDefault();
-      adminOrClientNav.forEach(item => item.classList.remove("active"));
-      link.classList.add("active");
       const section = link.dataset.section;
-      if (section === "overview") {
-        toast("Ya estás en el resumen general.");
-      } else {
-        toast("La sección «" + link.textContent.trim() + "» está contemplada en la arquitectura; su módulo funcional se implementará en la siguiente fase.");
+      if (dashboard) showClientSection(section);
+      else {
+        adminOrClientNav.forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+        toast(section === "overview" ? "Ya estás en el resumen general." : "Este módulo administrativo se desarrollará en su bloque correspondiente.");
+        $("#sidebar")?.classList.remove("open");
       }
-      $("#sidebar")?.classList.remove("open");
     });
   });
+  $("[data-go]").forEach(button => button.addEventListener("click", () => showClientSection(button.dataset.go)));
+  if (dashboard && window.location.hash) {
+    const initial = window.location.hash.slice(1);
+    if ($("#section-" + initial)) showClientSection(initial);
+  }
 
   const cameraGrid = $("#cameraGrid");
   if (cameraGrid) {
@@ -114,6 +130,102 @@
       });
     });
   }
+
+
+  // Client workspace interactions: local-only visual prototype.
+  const modalBackdrop = $("#modalBackdrop");
+  const modalForm = $("#moduleForm");
+  const modalFields = $("#modalFields");
+  const modalTitle = $("#modalTitle");
+  const modalConfigs = {
+    buildingModal:{title:"Agregar edificio",fields:[["name","Nombre del edificio","text","Ej. Edificio C"],["address","Dirección o referencia","text","Ubicación física"],["floors","Cantidad de pisos","number","1"]]},
+    locationModal:{title:"Agregar zona o ubicación",fields:[["name","Nombre de la zona","text","Ej. Taller norte"],["building","Edificio","select",["Edificio A · Principal","Centro logístico B"]],["floor","Piso","text","Ej. Piso 1"],["kind","Tipo de área","select",["Acceso","Pasillo","Producción","Bodega","Exterior","Otro"]]]},
+    cameraModal:{title:"Registrar fuente de vídeo",fields:[["name","Nombre de la fuente","text","Ej. Cámara acceso sur"],["type","Tipo de fuente","select",["Cámara IP","Teléfono registrado como cámara"]],["location","Ubicación","select",["Acceso norte","Pasillo norte","Producción","Bodega central","Área de carga"]],["connection","Conexión","select",["Ethernet / PoE","Wi-Fi / LAN","Por configurar"]],["identifier","Identificador","text","Ej. CAM-015"]]},
+    groupModal:{title:"Crear grupo de cobertura",fields:[["name","Nombre del grupo","text","Ej. Perímetro este"],["description","Descripción","text","Área que supervisa"],["cameras","Fuentes asociadas","text","IDs separados por coma"]]},
+    monitorModal:{title:"Crear estación de monitoreo",fields:[["name","Nombre del monitor","text","Ej. Monitor 04 · Accesos"],["layout","Distribución inicial","select",["1 × 1","2 × 2","3 × 3","4 × 4"]],["purpose","Uso de la estación","text","Ej. Seguridad perimetral"]]},
+    networkModal:{title:"Registrar dispositivo de red",fields:[["name","Nombre del dispositivo","text","Ej. SW-POE-03"],["type","Tipo de dispositivo","select",["Switch PoE","Switch de red","Router","Otro"]],["location","Ubicación física","text","Rack / edificio / piso"],["model","Fabricante y modelo","text","Pendiente de confirmar"],["ports","Puertos / capacidad PoE","text","Por confirmar"]]}
+  };
+  let activeModalKey = "";
+  function openModuleModal(key) {
+    const config = modalConfigs[key];
+    if (!config || !modalBackdrop) return;
+    activeModalKey = key;
+    modalTitle.textContent = config.title;
+    modalFields.innerHTML = config.fields.map(([name,label,type,placeholder]) => {
+      let control = "";
+      if (type === "select") control = "<select name='" + name + "' required>" + placeholder.map(option => "<option>" + option + "</option>").join("") + "</select>";
+      else control = "<input name='" + name + "' type='" + type + "' placeholder='" + placeholder + "' " + (type === "number" ? "min='1' value='1'" : "") + " required>";
+      return "<div class='modal-field'><label>" + label.toUpperCase() + "</label>" + control + "</div>";
+    }).join("");
+    modalBackdrop.classList.remove("hidden");
+    const first = $("input,select", modalFields);
+    first?.focus();
+  }
+  function closeModuleModal(){ modalBackdrop?.classList.add("hidden"); modalForm?.reset(); activeModalKey=""; }
+  $("[data-open-modal]").forEach(button=>button.addEventListener("click",()=>openModuleModal(button.dataset.openModal)));
+  $("#closeModal")?.addEventListener("click",closeModuleModal);
+  $("#cancelModal")?.addEventListener("click",closeModuleModal);
+  modalBackdrop?.addEventListener("click",event=>{if(event.target===modalBackdrop)closeModuleModal();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModuleModal();});
+  modalForm?.addEventListener("submit",event=>{
+    event.preventDefault();
+    const values=Object.fromEntries(new FormData(modalForm).entries());
+    const clean=value=>String(value||"").replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));
+    if(activeModalKey==="cameraModal"){
+      const body=$("#inventoryRows");
+      if(body){
+        const phone=values.type.includes("Teléfono");
+        const id=values.identifier||("NEW-"+String(body.children.length+1).padStart(3,"0"));
+        const row=document.createElement("tr");row.dataset.sourceType=phone?"phone":"ip";
+        row.innerHTML="<td><b>"+clean(id)+"</b></td><td>"+clean(values.name)+"</td><td>"+(phone?"Teléfono registrado como cámara":"Cámara IP · "+clean(values.connection))+"</td><td>"+clean(values.location)+"</td><td><span class='status warn'>Pendiente de conexión</span></td><td><button class='table-action' data-config-camera>Configurar →</button></td>";
+        body.prepend(row);
+        if($("#cameraTotal"))$("#cameraTotal").textContent=String(Number($("#cameraTotal").textContent)+1);
+      }
+    } else if(activeModalKey==="buildingModal"){
+      const list=$(".hierarchy-list");
+      if(list){const article=document.createElement("article");article.innerHTML="<span class='tree-icon'>⌂</span><div><b>"+clean(values.name)+"</b><small>"+clean(values.address)+"</small><div class='tree-children'><span>▾ "+clean(values.floors)+" piso(s) · Sin zonas asignadas</span></div></div><span class='status warn'>Borrador</span>";list.append(article);}
+    } else if(activeModalKey==="locationModal"){
+      const grid=$(".zone-grid");
+      if(grid){const article=document.createElement("article");article.innerHTML="<span>NEW</span><b>"+clean(values.name)+"</b><small>"+clean(values.building)+" · "+clean(values.floor)+" · "+clean(values.kind)+"</small>";grid.insertBefore(article,$(".zone-add",grid));}
+    } else if(activeModalKey==="groupModal"){
+      const grid=$(".coverage-grid");
+      if(grid){const card=document.createElement("article");card.className="panel";card.innerHTML="<div class='coverage-head'><span class='coverage-icon'>⌖</span><span class='status warn'>Borrador</span></div><h3>"+clean(values.name)+"</h3><p>"+clean(values.description)+"</p><div class='coverage-cams'><span>"+clean(values.cameras||"Sin cámaras")+"</span></div><small>Asignaciones pendientes</small><button class='btn btn-ghost btn-sm' data-edit-group>Administrar grupo →</button>";grid.append(card);}
+    } else if(activeModalKey==="monitorModal"){
+      const grid=$(".monitor-cards");
+      if(grid){const card=document.createElement("article");card.className="panel";const count=values.layout.startsWith("1")?1:values.layout.startsWith("2")?4:values.layout.startsWith("3")?9:16;card.innerHTML="<div class='monitor-preview "+(count===1?"monitor-preview-1":count===9?"monitor-preview-9":"")+"'>"+Array.from({length:count},(_,i)=>"<div>"+String(i+1).padStart(2,"0")+"</div>").join("")+"</div><h3>"+clean(values.name)+"</h3><p>"+clean(values.layout)+" · Sin canales asignados</p><button class='btn btn-ghost btn-sm' data-use-monitor='1'>Abrir monitor →</button>";grid.append(card);}
+    } else if(activeModalKey==="networkModal"){
+      const rows=$(".device-row")?.parentElement;
+      if(rows){const device=document.createElement("div");device.className="device-row";device.innerHTML="<span class='device-icon'>▣</span><div><b>"+clean(values.name)+" · "+clean(values.type)+"</b><small>"+clean(values.location)+" · "+clean(values.model)+" · "+clean(values.ports)+"</small></div><span class='status warn'>Pendiente</span>";rows.append(device);}
+    }
+    closeModuleModal();
+    toast("Registro agregado a la vista de demostración. Aún no se ha guardado en el servidor.");
+  });
+  $("[data-event-filter]").forEach(button=>button.addEventListener("click",()=>{
+    $("[data-event-filter]").forEach(item=>item.classList.toggle("active",item===button));
+    $("[data-event-status]",$("#eventRows")).forEach(row=>row.classList.toggle("hidden",button.dataset.eventFilter!=="all"&&row.dataset.eventStatus!==button.dataset.eventFilter));
+  }));
+  $("#eventRows")?.addEventListener("click",event=>{
+    const button=event.target.closest("[data-review]");
+    if(!button)return;
+    const row=button.closest("tr");row.dataset.eventStatus="reviewed";
+    const cells=row.querySelectorAll("td");cells[4].textContent="Revisado";
+    const status=cells[3].querySelector(".status");if(status){status.classList.remove("warn");status.textContent="Revisado";}
+    button.textContent="Revisado";button.removeAttribute("data-review");
+    toast("Evento marcado como revisado en esta demostración.");
+  });
+  $("[data-camera-filter]").forEach(button=>button.addEventListener("click",()=>{
+    $("[data-camera-filter]").forEach(item=>item.classList.toggle("active",item===button));
+    $("[data-source-type]",$("#inventoryRows")).forEach(row=>row.classList.toggle("hidden",button.dataset.cameraFilter!=="all"&&row.dataset.sourceType!==button.dataset.cameraFilter));
+  }));
+  $("#inventoryRows")?.addEventListener("click",event=>{
+    if(event.target.closest("[data-config-camera]"))toast("Configuración de cámara: dirección de red, protocolo, credenciales seguras, resolución y calibración se conectarán en el siguiente bloque técnico.");
+  });
+  document.addEventListener("click",event=>{
+    const group=event.target.closest("[data-edit-group]");
+    if(group)toast("El editor de asignación de cámaras por cobertura será el siguiente detalle de este módulo.");
+    const monitor=event.target.closest("[data-use-monitor]");
+    if(monitor){showClientSection("live");const target=$('[data-monitor="'+monitor.dataset.useMonitor+'"]');target?.click();}
+  });
 
   const checkoutForm = $("#checkoutForm");
   if (checkoutForm) {
