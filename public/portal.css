@@ -74,3 +74,130 @@
 .sales-page .sales-proof-strip span{color:#c8bed3}
 .sales-page .sales-pricing .sales-plan-featured .sales-btn-primary{margin-top:auto}
 @media(max-width:760px){.sales-page .sales-hero{padding-top:48px}.sales-page .sales-bottom-cta .sales-wrap{align-items:flex-start;flex-direction:column}}
+
+
+/* Sales and checkout: pastel contrast on the dark industrial canvas */
+.sales-page{
+  --sales-paper:#100d18;
+  --sales-white:#251d32;
+  background:#100d18!important;
+  color:#f1eaf8;
+}
+.sales-page .sales-header{
+  background:rgba(17,13,25,.96)!important;
+  border-color:#a88ac733!important;
+}
+.sales-page .sales-links a,.sales-page .sales-login{color:#d8c6ec!important}
+.sales-page .sales-hero{
+  background:radial-gradient(ellipse at 82% 10%,#684a833d,transparent 38%),linear-gradient(180deg,#1b1426,#100d18)!important;
+}
+.sales-page .sales-hero h1,.sales-page .sales-section-heading h2,
+.sales-page .sales-faq h2,.sales-page .checkout-heading h1{color:#f4eafa!important}
+.sales-page .sales-hero h1 span,.sales-page .sales-section-heading h2 span,
+.sales-page .sales-faq h2 span,.sales-page .checkout-heading h1 span{color:#d9b8f4!important}
+.sales-page .sales-hero-copy>p,.sales-page .sales-section-heading p,
+.sales-page .sales-faq-grid>div>p,.sales-page .checkout-heading p{color:#c5b6d3!important}
+.sales-page .sales-trust{color:#d2c2e1!important}
+.sales-page .sales-proof-strip{
+  background:linear-gradient(90deg,#302440,#382b40,#3b2c35)!important;
+  border-color:#a88ac744!important;color:#f1e6fa!important;
+}
+.sales-page .sales-proof-strip span{color:#e0c9f3!important}
+.sales-page .sales-proof-strip b{color:#ffc18d!important}
+.sales-page .sales-section{background:#15101f!important}
+.sales-page .sales-section:nth-of-type(even){background:#1b1426!important}
+.sales-page .sales-feature-grid article{
+  background:linear-gradient(145deg,#e5d8f2,#d7c5e9)!important;
+  border:1px solid #c5a9df!important;color:#30223e!important;
+  box-shadow:0 12px 30px #0003!important;
+}
+.sales-page .sales-feature-grid h3,.sales-page .sales-feature-grid article>a{color:#49315e!important}
+.sales-page .sales-feature-grid p{color:#62516e!important}
+.sales-page .sales-feature-icon{background:#c6a9e3!important;color:#49315e!important}
+.sales-page .sales-process{
+  background:linear-gradient(115deg,#241833,#191321 65%,#30201f)!important;
+}
+.sales-page .sales-steps article{
+  background:linear-gradient(145deg,#3a2b4a,#302437)!important;
+  border-color:#b89acb66!important;
+}
+.sales-page .sales-steps h3{color:#f3e9fa!important}
+.sales-page .sales-steps p{color:#d0c1dc!important}
+.sales-page .sales-pricing article{
+  background:linear-gradient(145deg,#f0e4f7,#dfd0ed)!important;
+  border:1px solid #cbb1df!important;color:#30223e!important;
+}
+.sales-page .sales-pricing article:nth-child(2){
+  background:linear-gradient(145deg,#f8e2d1,#edcdb7)!important;
+  border-color:#e4b18c!important;
+}
+.sales-page .sales-pricing h3,.sales-page .sales-price{color:#392744!important}
+.sales-page .sales-pricing p,.sales-page .sales-pricing ul{color:#65536d!important}
+.sales-page .sales-plan-label{color:#80569e!important}
+.sales-page .sales-pricing .sales-plan-featured{box-shadow:0 16px 42px #0004!important}
+.sales-page .sales-faq{
+  background:linear-gradient(120deg,#21172d,#2b1d2d)!important;
+}
+.sales-page .sales-faq-list details{
+  background:linear-gradient(145deg,#e7d9f2,#d9c9e9)!important;
+  border-color:#c3a6d9!important;color:#352442!important;
+}
+.sales-page .sales-faq-list summary{color:#392747!important}
+.sales-page .sales-faq-list p{color:#66546f!important}
+.sales-page .sales-bottom-cta{background:#15101f!important}
+.sales-page .sales-bottom-cta .sales-wrap{
+  background:linear-gradient(110deg,#49345e,#5a3d4b)!important;
+  border-color:#c49bce!important;
+}
+.sales-page .sales-bottom-cta h2{color:#fff0fa!important}
+.sales-page .sales-bottom-cta p{color:#ead8e8!important}
+.sales-page .sales-footer{
+  background:#0c0a12!important;border-color:#a88ac733!important;color:#c7b8d2!important;
+}
+.sales-page .sales-footer a{color:#e4c8f5!important}
+.sales-page .sales-btn-outline{
+  background:#4a365e!important;border-color:#b99ad3!important;color:#f4e9ff!important;
+}
+.sales-page .sales-btn-outline:hover{background:#604575!important}
+.sales-page .sales-btn-primary{
+  background:linear-gradient(110deg,#f3a66c,#ffd09a)!important;
+  color:#352033!important;
+}
+.sales-page .checkout-main{
+  background:radial-gradient(ellipse at 15% 0%,#684a8330,transparent 35%),#120e1b!important;
+}
+.sales-page .checkout-card,.sales-page .checkout-summary{
+  background:linear-gradient(145deg,#e6d9f1,#d9c9e9)!important;
+  border-color:#c2a5d8!important;color:#382844!important;
+}
+.sales-page .checkout-card:nth-of-type(2){background:linear-gradient(145deg,#f6e4d6,#ebd0bd)!important}
+.sales-page .checkout-step h2,.sales-page .checkout-summary h2,
+.sales-page .checkout-fields label,.sales-page .checkout-summary-line b{color:#392747!important}
+.sales-page .checkout-step p,.sales-page .checkout-summary>p,
+.sales-page .checkout-summary-line,.sales-page .checkout-legal,
+.sales-page .checkout-consent{color:#67546f!important}
+.sales-page .checkout-step>span{background:#c1a0df!important;color:#382347!important}
+.sales-page .checkout-fields input,.sales-page .checkout-fields select{
+  background:#f5eef9!important;color:#382844!important;border-color:#c4acd5!important;
+}
+.sales-page .checkout-fields input::placeholder{color:#897793!important}
+.sales-page .checkout-option{
+  background:#eee4f5!important;border-color:#c8b1d9!important;color:#392747!important;
+}
+.sales-page .checkout-option small{color:#705d79!important}
+.sales-page .checkout-option:has(input:checked){
+  background:#e7d5f3!important;border-color:#956cba!important;
+}
+.sales-page .checkout-payment-placeholder,.sales-page .checkout-summary-note{
+  background:#f2e3f3!important;border-color:#cfb2d8!important;color:#594463!important;
+}
+.sales-page .checkout-payment-placeholder p{color:#705d79!important}
+.sales-page .checkout-summary-line{border-color:#c9b4d7!important}
+.sales-page .checkout-summary-line b{color:#392747!important}
+.sales-page .checkout-summary>a{color:#79519a!important}
+.sales-page .checkout-result{
+  background:#f3dfc9!important;border-color:#dfb58e!important;color:#644127!important;
+}
+.sales-page .checkout-fields-muted{opacity:.7}
+.sales-page .checkout-legal{color:#c2b2cf!important}
+.sales-page .sales-demo-note{color:#c4b5d0!important}
