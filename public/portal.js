@@ -29,6 +29,7 @@
   const loginMessage = $("#loginMessage");
   const loginScreen = $("#loginScreen");
   const dashboard = $("#clientDashboard");
+  const adminDashboard = $("#adminDashboard");
 
   login?.addEventListener("submit", event => {
     event.preventDefault();
@@ -67,11 +68,24 @@
     if (window.location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
     window.scrollTo({top:0,behavior:"smooth"});
   }
+  function showAdminSection(name) {
+    if (!adminDashboard) return;
+    const target = $("#admin-section-" + name);
+    if (!target) return;
+    $(".admin-section", adminDashboard).forEach(section => section.classList.toggle("active", section === target));
+    $(".side-nav [data-section]", adminDashboard).forEach(item => item.classList.toggle("active", item.dataset.section === name));
+    const title = target.dataset.title || name;
+    if ($("#adminCrumb")) $("#adminCrumb").textContent = title.toUpperCase();
+    $("#sidebar")?.classList.remove("open");
+    if (window.location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
   adminOrClientNav.forEach(link => {
     link.addEventListener("click", event => {
       event.preventDefault();
       const section = link.dataset.section;
       if (dashboard) showClientSection(section);
+      else if (adminDashboard) showAdminSection(section);
       else {
         adminOrClientNav.forEach(item => item.classList.remove("active"));
         link.classList.add("active");
@@ -81,6 +95,10 @@
     });
   });
   $("[data-go]").forEach(button => button.addEventListener("click", () => showClientSection(button.dataset.go)));
+  if (adminDashboard && window.location.hash) {
+    const initial = window.location.hash.slice(1);
+    if ($("#admin-section-" + initial)) showAdminSection(initial);
+  }
   if (dashboard && window.location.hash) {
     const initial = window.location.hash.slice(1);
     if ($("#section-" + initial)) showClientSection(initial);
