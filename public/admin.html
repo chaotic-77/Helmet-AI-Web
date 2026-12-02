@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0b13"><title>Helmet AI | Administración</title><link rel="stylesheet" href="./portal.css"></head>
+<body>
+<div class="portal-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><a class="brand" href="./index.html"><span class="brand-mark">⬡</span><span>HELMET AI<small>CONTROL CENTER</small></span></a></div>
+    <div class="side-section">Comercial</div>
+    <nav class="side-nav">
+      <a class="active" href="#overview" data-section="overview"><span class="ico">▦</span> Resumen general</a>
+      <a href="#sales" data-section="sales"><span class="ico">↗</span> Ventas y prospectos</a>
+      <a href="#customers" data-section="customers"><span class="ico">♙</span> Empresas clientes</a>
+      <a href="#subscriptions" data-section="subscriptions"><span class="ico">▤</span> Trials y suscripciones</a>
+    </nav>
+    <div class="side-section">Operación</div>
+    <nav class="side-nav">
+      <a href="#installations" data-section="installations"><span class="ico">⌂</span> Instalaciones</a>
+      <a href="#cameras" data-section="cameras"><span class="ico">◉</span> Inventario de cámaras</a>
+      <a href="#team" data-section="team"><span class="ico">♧</span> Equipo y permisos</a>
+      <a href="#reports" data-section="reports"><span class="ico">▥</span> Informes</a>
+    </nav>
+    <div class="side-bottom"><div class="user-mini"><div class="avatar">HA</div><div><strong>Administración Helmet AI</strong><div class="muted">Portal interno · Demo UI</div></div></div><a class="btn btn-ghost btn-sm" style="width:100%;margin-top:13px" href="./index.html">← Volver al sitio público</a></div>
+  </aside>
+  <main class="main-area">
+    <header class="dash-top"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" data-menu-toggle aria-label="Abrir menú">☰</button><span class="crumb">HELMET AI　/　ADMINISTRACIÓN</span></div><div class="dash-actions"><span class="status warn">ENTORNO DE DISEÑO</span><button class="icon-btn" aria-label="Notificaciones">♧</button><div class="avatar">HA</div></div></header>
+    <div class="dash-content">
+      <div class="page-title"><div><h1>Resumen general</h1><p>Vista comercial y operativa de la plataforma Helmet AI.</p></div><button class="btn btn-primary" data-toast="La creación de empresas se conectará al backend.">＋ Registrar empresa</button></div>
+      <div class="panel" style="margin-bottom:16px;border-color:rgba(244,123,32,.28);background:rgba(244,123,32,.06)"><strong style="font-size:11px;color:var(--orange-2)">Vista preliminar</strong><p class="muted" style="font-size:10px;margin:4px 0 0">Los valores y registros mostrados son ilustrativos. Este portal requiere autenticación, roles y conexión a datos reales antes de habilitarse en producción.</p></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Empresas registradas</span><span>▣</span></div><div class="stat-value">28</div><div class="stat-note">↑ 4 este mes</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Trials activos</span><span>◷</span></div><div class="stat-value">06</div><div class="stat-note">2 próximos a vencer</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Suscripciones activas</span><span>✦</span></div><div class="stat-value">19</div><div class="stat-note">↑ 3 este mes</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Prospectos abiertos</span><span>↗</span></div><div class="stat-value">12</div><div class="stat-note" style="color:var(--orange-2)">5 requieren seguimiento</div></article>
+      </div>
+      <div class="dash-grid">
+        <section class="panel"><div class="panel-head"><h3>Actividad comercial</h3><span>Últimos 7 meses · datos de ejemplo</span></div><div class="bar-chart"><div class="bar-col"><div class="bar" style="height:32%"></div><small>Jun</small></div><div class="bar-col"><div class="bar" style="height:44%"></div><small>Jul</small></div><div class="bar-col"><div class="bar" style="height:39%"></div><small>Ago</small></div><div class="bar-col"><div class="bar" style="height:61%"></div><small>Sep</small></div><div class="bar-col"><div class="bar" style="height:56%"></div><small>Oct</small></div><div class="bar-col"><div class="bar" style="height:76%"></div><small>Nov</small></div><div class="bar-col"><div class="bar orange" style="height:91%"></div><small>Dic</small></div></div><div class="legend"><span><i></i> Nuevos clientes</span><span><i class="orange-dot"></i> Contratos</span></div></section>
+        <section class="panel"><div class="panel-head"><h3>Trials por estado</h3><span>Hoy</span></div><div class="list-rows"><div class="list-row"><span>En evaluación</span><strong>06</strong></div><div class="list-row"><span>Por convertir</span><strong>03</strong></div><div class="list-row"><span>Próximos a vencer</span><strong style="color:var(--orange)">02</strong></div><div class="list-row"><span>Finalizados</span><strong>04</strong></div></div><div style="margin-top:20px;height:9px;border-radius:99px;background:#302b3b;overflow:hidden"><div style="width:42%;height:100%;background:linear-gradient(90deg,var(--purple-2),var(--orange));border-radius:99px"></div></div><p class="muted" style="font-size:9px;margin:8px 0 0">42% de conversión ilustrativa</p></section>
+      </div>
+      <section class="panel" style="margin-top:15px"><div class="panel-head"><h3>Empresas recientes</h3><a class="muted-link" href="#customers" style="font-size:10px">Ver todas →</a></div><div class="table-wrap"><table><thead><tr><th>EMPRESA</th><th>CONTACTO</th><th>ESTADO</th><th>PLAN</th><th>ALTA</th></tr></thead><tbody><tr><td><strong>Construcciones del Valle</strong></td><td>operaciones@ejemplo.com</td><td><span class="status">Trial activo</span></td><td>Evaluación</td><td>02 Dic 2026</td></tr><tr><td><strong>Industrias del Norte</strong></td><td>seguridad@ejemplo.com</td><td><span class="status">Activa</span></td><td>Empresarial</td><td>28 Nov 2026</td></tr><tr><td><strong>Logística Central</strong></td><td>admin@ejemplo.com</td><td><span class="status warn">Por vencer</span></td><td>Trial</td><td>21 Nov 2026</td></tr><tr><td><strong>Obras y Montajes CR</strong></td><td>hse@ejemplo.com</td><td><span class="status off">Pendiente</span></td><td>Sin asignar</td><td>18 Nov 2026</td></tr></tbody></table></div></section>
+      <div class="dash-grid" style="margin-top:15px">
+        <section class="panel"><div class="panel-head"><h3>Infraestructura registrada</h3><span>Resumen de ejemplo</span></div><div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin:0"><div><div class="stat-value">142</div><div class="muted" style="font-size:10px">Cámaras</div></div><div><div class="stat-value">11</div><div class="muted" style="font-size:10px">Instalaciones</div></div><div><div class="stat-value">08</div><div class="muted" style="font-size:10px">Servidores locales</div></div></div></section>
+        <section class="panel"><div class="panel-head"><h3>Accesos rápidos</h3></div><div class="list-rows"><button class="btn btn-ghost" data-toast="Módulo de empresas pendiente de integración.">＋ Nueva empresa</button><button class="btn btn-ghost" data-toast="Módulo de prospectos pendiente de integración.">＋ Registrar prospecto</button><button class="btn btn-ghost" data-toast="Gestión de usuarios pendiente de integración.">＋ Invitar compañero</button></div></section>
+      </div>
+      <p class="muted" style="font-size:9px;margin-top:18px">Helmet AI · Portal administrativo · Interfaz preliminar, datos ficticios</p>
+    </div>
+  </main>
+</div>
+<div id="toast" class="hidden" style="position:fixed;bottom:22px;right:22px;z-index:80;background:#241c32;border:1px solid rgba(255,255,255,.15);padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:11px;max-width:320px"></div>
+<script src="./portal.js"></script>
+</body></html>
