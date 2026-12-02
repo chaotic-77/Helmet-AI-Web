@@ -270,4 +270,5 @@
       result.textContent = "¡Vista previa completada! Los datos no se enviaron ni guardaron. Cuando conectemos el servicio, este paso creará la solicitud o iniciará el flujo de contratación correspondiente.";
     });
   }
-\n})();
+
+})();
