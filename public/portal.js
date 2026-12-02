@@ -114,4 +114,48 @@
       });
     });
   }
-})();
+
+  const checkoutForm = $("#checkoutForm");
+  if (checkoutForm) {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("flow") === "trial" ? "trial" : params.get("plan");
+    if (["business", "multi-site"].includes(requested)) {
+      const radio = $('input[name="flow"][value="' + requested + '"]', checkoutForm);
+      if (radio) radio.checked = true;
+    }
+    const updateSummary = () => {
+      const selected = $('input[name="flow"]:checked', checkoutForm)?.value || "trial";
+      const details = {
+        trial: ["Evaluación Helmet AI", "Solicitud para iniciar una evaluación de la plataforma.", "Trial"],
+        business: ["Plan empresarial", "Solicitud de propuesta para una operación empresarial.", "A medida"],
+        "multi-site": ["Plan multiinstalación", "Solicitud para evaluar varias sedes o instalaciones.", "Personalizado"]
+      }[selected];
+      $("#summaryTitle").textContent = details[0];
+      $("#summaryDescription").textContent = details[1];
+      $("#summaryPlan").textContent = details[2];
+    };
+    $$('input[name="flow"]', checkoutForm).forEach(input => input.addEventListener("change", updateSummary));
+    updateSummary();
+    checkoutForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const result = $("#checkoutResult");
+      const name = checkoutForm.elements.fullName.value.trim();
+      const email = checkoutForm.elements.email.value.trim();
+      const company = checkoutForm.elements.company.value.trim();
+      const consent = $("#terms").checked;
+      if (!name || !email || !company || !consent) {
+        result.hidden = false;
+        result.textContent = "Completa nombre, correo, empresa y aceptación para continuar con esta demostración.";
+        result.style.background = "#fff5e9";
+        result.style.borderColor = "#f0d2b2";
+        result.style.color = "#74451f";
+        return;
+      }
+      result.hidden = false;
+      result.style.background = "#edf8f1";
+      result.style.borderColor = "#cfe9d8";
+      result.style.color = "#245b3b";
+      result.textContent = "¡Vista previa completada! Los datos no se enviaron ni guardaron. Cuando conectemos el servicio, este paso creará la solicitud o iniciará el flujo de contratación correspondiente.";
+    });
+  }
+\n})();
