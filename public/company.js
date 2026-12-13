@@ -21,6 +21,11 @@
   let activeFilter = "all";
   let toastTimer;
   let selectedImageUrl = null;
+  let liveCameraStream = null;
+  let liveCameraActive = false;
+  let liveInferenceTimer = null;
+  let liveInferenceInFlight = false;
+  let liveCameraDeviceId = "";
 
   try {
     cameras = JSON.parse(
@@ -412,8 +417,9 @@
   // RESULTADOS DEL MOTOR DE INFERENCIA
   // ==========================================================
 
-  function renderInferenceResult(data) {
-    const result = $("#inferenceResult");
+  function renderInferenceResult(data, target = $("#inferenceResult")) {
+    const result = target;
+    if (!result) return;
 
     const status = data.status || "inconclusive";
     const mode = data.mode || "desconocido";
@@ -608,6 +614,166 @@
   }
 
   // ==========================================================
+
+  // PANEL DE MONITOREO EN VIVO: webcam USB local + inferencia remota
+  function openMonitoringPanel() {
+    closeMonitoringPanel();
+    const panel = document.createElement("section");
+    panel.id = "monitoringWorkspace";
+    panel.className = "workspace-backdrop";
+    panel.innerHTML = `
+      <div class="workspace-panel" role="dialog" aria-modal="true" aria-labelledby="monitoringTitle">
+        <header class="workspace-header">
+          <div><p class="eyebrow">CENTRO DE MONITOREO</p><h2 id="monitoringTitle">Monitoreo en vivo</h2><p class="muted">Conecta una webcam USB a este equipo y analiza fotogramas con HELMET AI.</p></div>
+          <button type="button" class="workspace-close" id="closeMonitoringPanel" aria-label="Cerrar panel">×</button>
+        </header>
+        <div class="monitoring-toolbar">
+          <div class="monitoring-device"><label for="liveCameraDevice">Dispositivo de video</label><select id="liveCameraDevice"><option value="">Cámara predeterminada</option></select></div>
+          <div class="monitoring-actions"><button type="button" class="button button-primary" id="startLiveCamera">▶ Iniciar cámara</button><button type="button" class="button button-secondary" id="stopLiveCamera" disabled>■ Detener</button></div>
+        </div>
+        <div class="monitoring-status-row"><span class="status-pill offline" id="liveCameraStatus">Cámara desconectada</span><span class="muted small" id="liveInferenceStatus">La IA está en espera.</span></div>
+        <div class="monitoring-layout">
+          <div class="monitoring-video-card"><div class="monitoring-video-wrap"><video id="liveCameraVideo" autoplay playsinline muted></video><div class="monitoring-video-placeholder" id="liveCameraPlaceholder"><span>◉</span><strong>Vista de cámara</strong><small>Inicia la webcam para mostrar la transmisión.</small></div></div><div class="monitoring-video-footer"><span>Transmisión local del dispositivo</span><span id="liveCameraResolution">—</span></div></div>
+          <aside class="monitoring-analysis panel"><div class="panel-heading"><div><h3>Análisis de HELMET AI</h3><p class="muted">Clases objetivo: hardhat / no_hardhat</p></div></div><div id="liveInferenceResult" class="inference-result" aria-live="polite"><p class="muted">Al iniciar la cámara se enviarán fotogramas al motor de inferencia.</p></div></aside>
+        </div>
+        <p class="monitoring-footnote">La transmisión se muestra desde tu webcam. Se envía una imagen comprimida al backend aproximadamente cada 2 segundos; no se transmite audio ni se guarda video.</p>
+      </div>`;
+    document.body.appendChild(panel);
+    $("#closeMonitoringPanel")?.addEventListener("click", closeMonitoringPanel);
+    $("#startLiveCamera")?.addEventListener("click", startLiveCamera);
+    $("#stopLiveCamera")?.addEventListener("click", stopLiveCamera);
+    $("#liveCameraDevice")?.addEventListener("change", event => {
+      liveCameraDeviceId = event.target.value;
+      if (liveCameraActive) startLiveCamera();
+    });
+    panel.addEventListener("click", event => { if (event.target === panel) closeMonitoringPanel(); });
+  }
+
+  function closeMonitoringPanel() {
+    const panel = $("#monitoringWorkspace");
+    if (!panel) return;
+    stopLiveCamera();
+    panel.remove();
+  }
+
+  function setLiveCameraStatus(online, message) {
+    const status = $("#liveCameraStatus");
+    if (status) {
+      status.textContent = message;
+      status.classList.toggle("online", online);
+      status.classList.toggle("offline", !online);
+    }
+    const metric = $("#onlineCameras");
+    if (metric) metric.textContent = online ? "1" : "0";
+  }
+
+  async function populateCameraDevices() {
+    const select = $("#liveCameraDevice");
+    if (!select || !navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+      const selected = liveCameraDeviceId;
+      select.innerHTML = '<option value="">Cámara predeterminada</option>' + devices.map((d, i) =>
+        `<option value="${escapeHTML(d.deviceId)}">${escapeHTML(d.label || `Cámara ${i + 1}`)}</option>`).join("");
+      select.value = selected;
+      select.disabled = devices.length === 0;
+    } catch { /* El selector es opcional. */ }
+  }
+
+  async function startLiveCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      toast("Este navegador no permite acceder a la cámara. Abre el portal mediante HTTPS.");
+      return;
+    }
+    stopLiveCamera();
+    const startButton = $("#startLiveCamera");
+    if (startButton) { startButton.disabled = true; startButton.textContent = "Conectando..."; }
+    try {
+      const videoConstraints = liveCameraDeviceId
+        ? { deviceId: { exact: liveCameraDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { width: { ideal: 1280 }, height: { ideal: 720 } };
+      liveCameraStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+      const video = $("#liveCameraVideo");
+      if (!video) throw new Error("No se encontró el visor de cámara.");
+      video.srcObject = liveCameraStream;
+      await video.play();
+      liveCameraActive = true;
+      const settings = liveCameraStream.getVideoTracks()[0]?.getSettings?.() || {};
+      $("#liveCameraResolution").textContent = settings.width && settings.height ? `${settings.width} × ${settings.height}` : "Resolución automática";
+      $("#liveCameraPlaceholder")?.classList.add("hidden");
+      $("#stopLiveCamera").disabled = false;
+      setLiveCameraStatus(true, "Cámara conectada");
+      $("#liveInferenceStatus").textContent = "Preparando análisis de IA...";
+      await populateCameraDevices();
+      liveCameraStream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        if (liveCameraActive) {
+          stopLiveCamera();
+          setLiveCameraStatus(false, "Cámara desconectada");
+          if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = "La transmisión se interrumpió.";
+        }
+      });
+      toast("Webcam conectada. Iniciando análisis de HELMET AI.");
+      captureLiveFrame();
+    } catch (error) {
+      stopLiveCamera();
+      setLiveCameraStatus(false, "No se pudo conectar");
+      if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = error.name === "NotAllowedError"
+        ? "Permiso denegado. Autoriza el acceso a la cámara en el navegador."
+        : error.message || "No fue posible iniciar la cámara.";
+      toast("No se pudo iniciar la webcam.");
+    } finally {
+      if (startButton) { startButton.disabled = false; startButton.textContent = "▶ Iniciar cámara"; }
+    }
+  }
+
+  function stopLiveCamera() {
+    liveCameraActive = false;
+    if (liveInferenceTimer) { clearTimeout(liveInferenceTimer); liveInferenceTimer = null; }
+    if (liveCameraStream) { liveCameraStream.getTracks().forEach(track => track.stop()); liveCameraStream = null; }
+    const video = $("#liveCameraVideo");
+    if (video) video.srcObject = null;
+    $("#stopLiveCamera")?.setAttribute("disabled", "");
+    $("#startLiveCamera")?.removeAttribute("disabled");
+    $("#liveCameraPlaceholder")?.classList.remove("hidden");
+    if ($("#liveCameraStatus")) setLiveCameraStatus(false, "Cámara desconectada");
+    if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = "La IA está en espera.";
+  }
+
+  async function captureLiveFrame() {
+    if (!liveCameraActive || liveInferenceInFlight) return;
+    const video = $("#liveCameraVideo");
+    const result = $("#liveInferenceResult");
+    if (!video || !result || !video.videoWidth || !video.videoHeight) { scheduleNextLiveFrame(); return; }
+    liveInferenceInFlight = true;
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 768 / video.videoWidth);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    $("#liveInferenceStatus").textContent = "Analizando fotograma...";
+    try {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.76));
+      if (!blob) throw new Error("No se pudo preparar el fotograma.");
+      const formData = new FormData();
+      formData.append("image", blob, "webcam-frame.jpg");
+      const response = await fetch(`${API_BASE}/predict`, { method: "POST", body: formData });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || `Error HTTP ${response.status}`);
+      renderInferenceResult(data, result);
+      $("#liveInferenceStatus").textContent = `Último análisis: ${new Date().toLocaleTimeString("es-CR")}`;
+    } catch (error) {
+      result.innerHTML = `<div class="inference-error"><strong>Error de inferencia</strong><p>${escapeHTML(error.message)}</p></div>`;
+      if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = "No se pudo analizar el fotograma.";
+    } finally {
+      liveInferenceInFlight = false;
+      scheduleNextLiveFrame();
+    }
+  }
+
+  function scheduleNextLiveFrame() {
+    if (liveCameraActive) liveInferenceTimer = setTimeout(captureLiveFrame, 2000);
+  }
+
   // CAMARAS
   // ==========================================================
 
@@ -618,7 +784,7 @@
     const resultCount = $("#cameraResultCount");
 
     if (total) total.textContent = cameras.length;
-    if (online) online.textContent = "0";
+    if (online) online.textContent = liveCameraActive ? "1" : "0";
     if (navCount) navCount.textContent = cameras.length;
 
     if (resultCount) {
@@ -754,6 +920,11 @@
 
     sidebar?.classList.remove("open");
 
+    if (view === "monitoring") {
+      openMonitoringPanel();
+      return;
+    }
+
     if (view !== "overview" && view !== "cameras") {
       toast(`${titles[view]}: módulo pendiente de integración.`);
     }
@@ -880,6 +1051,8 @@
   });
 
   // ==========================================================
+  window.addEventListener("pagehide", stopLiveCamera);
+
   // INICIALIZACION
   // ==========================================================
 
