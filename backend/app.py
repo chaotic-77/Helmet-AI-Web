@@ -4,13 +4,18 @@ import os
 import uuid
 import pathlib
 import tempfile
-import requests
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
 from inference_engine import InferenceEngine, VALID_CLASSES
+
+try:
+    from inference_sdk import InferenceHTTPClient, InferenceConfiguration
+except Exception:
+    InferenceHTTPClient = None
+    InferenceConfiguration = None
 
 try:
     from PIL import Image, ImageOps
@@ -243,8 +248,25 @@ inference_engine = InferenceEngine(
 # ============================================================
 
 roboflow_ready = bool(
-    ROBOFLOW_API_KEY and ROBOFLOW_MODEL_ID
+    ROBOFLOW_API_KEY
+    and ROBOFLOW_MODEL_ID
+    and InferenceHTTPClient is not None
 )
+
+roboflow_client = None
+
+if roboflow_ready:
+    try:
+        roboflow_client = InferenceHTTPClient(
+            api_url="https://serverless.roboflow.com",
+            api_key=ROBOFLOW_API_KEY,
+        ).configure(
+            InferenceConfiguration(api_key_transport="header")
+        )
+    except Exception as e:
+        roboflow_ready = False
+        app.logger.exception("No se pudo inicializar el cliente de Roboflow.")
+        model_error = f"Roboflow SDK initialization failed: {e}"
 
 
 # ============================================================
@@ -372,36 +394,18 @@ def predict():
         # MODO 2: ROBOFLOW HOSTED API
         # ----------------------------------------------------
 
-        if roboflow_ready:
+        if roboflow_ready and roboflow_client is not None:
 
-            with open(temp_path, "rb") as img_file:
+            # Inferencia directa del modelo alojado; no requiere Workflows.
+            data = roboflow_client.infer(
+                temp_path,
+                model_id=ROBOFLOW_MODEL_ID,
+            )
 
-                response = requests.post(
-                    f"https://serverless.roboflow.com/{ROBOFLOW_MODEL_ID}",
-                    params={
-                        "api_key": ROBOFLOW_API_KEY
-                    },
-                    files={
-                        "file": (
-                            "image.jpg",
-                            img_file,
-                            "image/jpeg"
-                        )
-                    },
-                    timeout=60,
+            if not isinstance(data, dict):
+                raise RuntimeError(
+                    "Roboflow devolvió una respuesta inesperada."
                 )
-
-            if response.status_code != 200:
-
-                return jsonify({
-                    "ok": False,
-                    "mode": "roboflow",
-                    "error": "Roboflow respondió con error.",
-                    "status_code": response.status_code,
-                    "details": response.text,
-                }), 502
-
-            data = response.json()
 
             predictions = data.get("predictions", [])
 
@@ -459,11 +463,12 @@ def predict():
             "error": str(e),
         }), 400
 
-    except requests.RequestException as e:
+    except Exception as e:
 
+        app.logger.exception("Error durante la inferencia.")
         return jsonify({
             "ok": False,
-            "error": "No se pudo conectar con Roboflow.",
+            "error": "Falló la inferencia de Roboflow.",
             "details": str(e),
         }), 502
 
