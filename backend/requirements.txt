@@ -3,6 +3,6 @@ flask-cors==4.0.1
 gunicorn==22.0.0
 python-dotenv==1.0.1
 inference-sdk==1.10.1
-requests==2.32.3
+requests==2.33.0
 pillow==11.1.0
 ultralytics==8.3.56
