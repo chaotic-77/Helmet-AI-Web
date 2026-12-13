@@ -314,7 +314,7 @@
       <input id="loginPassword" type="password" placeholder="Tu contraseña" required>
       <button class="btn btn-purple" type="submit">Continuar →</button>
     </form>
-    <p class="form-note">La autenticación y asignación de roles se conectarán al sistema de acceso en la siguiente etapa.</p>
+    <p class="form-note" id="loginMessage" role="status" aria-live="polite">Acceso seguro de Helmet AI.</p>
   </div>
 </div>
 
@@ -346,6 +346,8 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script src="./helmet-ai.js"></script>
 
 </body>
