@@ -1,21 +1,5 @@
 
 (() => {
-  const DEMO_SESSION_KEY = "helmetDemoSession";
-
-  let demoSession = null;
-
-  try {
-    demoSession = JSON.parse(sessionStorage.getItem(DEMO_SESSION_KEY) || "null");
-  } catch {
-    demoSession = null;
-  }
-
-  if (!demoSession || demoSession.role !== "admin" || demoSession.mode !== "demo") {
-    alert("Debes iniciar sesión como administrador para acceder a este portal.");
-    window.location.replace("./index.html");
-    return;
-  }
-
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
