@@ -1,22 +1,78 @@
+
 (() => {
-  const params = new URLSearchParams(window.location.search);
-  const trial = document.querySelector("#trial");
-  const mode = document.querySelector("#summaryMode");
-  const plan = document.querySelector("#summaryPlan");
-  const message = document.querySelector("#checkoutMessage");
-  const selectedPlan = params.get("plan");
-  if (selectedPlan === "business") plan.textContent = "Plan empresarial";
-  if (selectedPlan === "multi-site") plan.textContent = "Multiinstalación";
-  if (params.get("flow") !== "trial" && selectedPlan) trial.checked = false;
-  function refresh() {
-    mode.textContent = trial.checked ? "Período de prueba" : "Contratación directa";
-    if (trial.checked) plan.textContent = "Evaluación inicial";
-    else if (!selectedPlan) plan.textContent = "Plan por seleccionar";
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  const form = $("#checkoutForm");
+  const overlay = $("#successOverlay");
+  const selectedPlan = $("#selectedPlan");
+
+  function updatePlan() {
+    const selected = $('input[name="plan"]:checked');
+    if (!selected) return;
+
+    selectedPlan.textContent = selected.value;
+
+    $$(".plan-option").forEach(option => {
+      option.classList.toggle(
+        "selected",
+        $("input", option).checked
+      );
+    });
   }
-  trial.addEventListener("change", refresh);
-  refresh();
-  document.querySelector("#checkoutForm").addEventListener("submit", event => {
-    event.preventDefault();
-    message.textContent = "Interfaz preparada, pero el registro y el pago aún no se procesan. No se envió ni almacenó ningún dato.";
+
+  $$('input[name="plan"]').forEach(input => {
+    input.addEventListener("change", updatePlan);
   });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const data = new FormData(form);
+    const plan = $('input[name="plan"]:checked')?.value || "Profesional";
+
+    const consent = $("#contactConsent").checked;
+
+    const request = {
+      company: data.get("businessName"),
+      contact: data.get("contactName"),
+      email: data.get("email"),
+      phone: data.get("phone"),
+      industry: data.get("industry"),
+      country: data.get("country"),
+      plan,
+      cameras: data.get("cameraCount"),
+      locations: data.get("locations"),
+      notes: data.get("notes"),
+      contactConsent: consent
+    };
+
+    // Preparación de demostración.
+    // La integración real enviará estos datos al backend.
+    $("#successMessage").textContent =
+      `La solicitud para ${request.company} con el plan ${request.plan} está preparada. Esta demostración no la ha enviado ni registrado.`;
+
+    overlay.classList.add("open");
+  });
+
+  $("#successClose").addEventListener("click", () => {
+    overlay.classList.remove("open");
+    window.location.href = "./index.html";
+  });
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      overlay.classList.remove("open");
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      overlay.classList.remove("open");
+    }
+  });
+
+  updatePlan();
 })();

@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b13">
+  <title>Helmet AI | Portal Empresarial</title>
+  <link rel="stylesheet" href="./company.css">
+  <script src="./company.js" defer></script>
+</head>
+<body>
+  <div class="app">
+
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon">H</span>
+        <span>HELMET<span class="brand-ai">AI</span><small>SAFETY INTELLIGENCE</small></span>
+      </a>
+
+      <div class="company-switch">
+        <span class="company-avatar">E</span>
+        <span class="company-info">
+          <strong>Empresa Demo</strong>
+          <small>Plan empresarial</small>
+        </span>
+        <span class="switch-arrow">⌄</span>
+      </div>
+
+      <div class="nav-label">PRINCIPAL</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span>▦</span> Resumen</button>
+        <button class="nav-item" data-view="cameras"><span>▣</span> Cámaras <span class="nav-count" id="cameraNavCount">0</span></button>
+        <button class="nav-item" data-view="monitoring"><span>◉</span> Monitoreo en vivo</button>
+        <button class="nav-item" data-view="incidents"><span>⚑</span> Incidentes <span class="nav-count alert-count">3</span></button>
+        <button class="nav-item" data-view="history"><span>◷</span> Historial</button>
+        <button class="nav-item" data-view="reports"><span>▤</span> Reportes</button>
+      </nav>
+
+      <div class="nav-label">ORGANIZACIÓN</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-view="locations"><span>⌖</span> Edificios y zonas</button>
+        <button class="nav-item" data-view="users"><span>♙</span> Usuarios</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Configuración</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <span class="connection-dot"></span>
+          <span><strong>Panel de demostración</strong><small>Conexión real pendiente</small></span>
+        </div>
+        <button class="profile-button">
+          <span class="profile-avatar">AD</span>
+          <span class="profile-info"><strong>Administrador</strong><small>Empresa Demo</small></span>
+          <span class="profile-menu">⋯</span>
+        </button>
+        <a class="logout-link" href="./index.html">← Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <div>
+            <div class="breadcrumb">Empresa / <strong id="breadcrumbCurrent">Resumen</strong></div>
+            <h1 id="pageTitle">Resumen general</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="date-label" id="currentDate"></span>
+          <button class="icon-button notification-button" aria-label="Notificaciones">♧<i></i></button>
+          <button class="user-chip"><span class="profile-avatar">AD</span><span>Administrador</span>⌄</button>
+        </div>
+      </header>
+
+      <section class="content">
+
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow">CENTRO DE SEGURIDAD INTELIGENTE</p>
+            <h2>Buenos días, Administrador</h2>
+            <p class="muted">Este es el estado general de seguridad de tu organización.</p>
+          </div>
+          <button class="button button-primary" data-open-modal="cameraModal">＋ Agregar cámara</button>
+        </section>
+
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <div class="metric-top"><span>Cámaras registradas</span><span class="metric-icon purple">▣</span></div>
+            <strong id="totalCameras">0</strong>
+            <small>En esta organización</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Cámaras conectadas</span><span class="metric-icon orange">◉</span></div>
+            <strong id="onlineCameras">0</strong>
+            <small>Conexión pendiente de validar</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Incidentes pendientes</span><span class="metric-icon red">⚑</span></div>
+            <strong>3</strong>
+            <small>Datos de demostración</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Cumplimiento estimado</span><span class="metric-icon purple">◈</span></div>
+            <strong>—</strong>
+            <small>Esperando datos de inferencia</small>
+          </article>
+        </section>
+
+        <section class="section-heading">
+          <div>
+            <h3>Monitoreo de cámaras</h3>
+            <p class="muted">Visualiza y administra las cámaras de tu organización.</p>
+          </div>
+          <div class="section-actions">
+            <button class="button button-secondary" id="refreshCameras">↻ Actualizar</button>
+            <button class="button button-secondary" data-view-link="cameras">Ver todas</button>
+          </div>
+        </section>
+
+        <section class="camera-toolbar">
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">Todas</button>
+            <button class="filter-tab" data-filter="online">Conectadas</button>
+            <button class="filter-tab" data-filter="offline">Desconectadas</button>
+          </div>
+          <span class="muted small" id="cameraResultCount">0 cámaras</span>
+        </section>
+
+        <section class="camera-grid" id="cameraGrid">
+          <div class="empty-state" id="emptyCameras">
+            <div class="empty-icon">▣</div>
+            <h3>Aún no hay cámaras registradas</h3>
+            <p>Agrega una cámara para comenzar a configurar tu sistema de monitoreo.</p>
+            <button class="button button-primary" data-open-modal="cameraModal">＋ Registrar primera cámara</button>
+          </div>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h3>Actividad reciente</h3><p class="muted">Últimos eventos del sistema</p></div>
+              <button class="text-button" data-view-link="history">Ver historial →</button>
+            </div>
+            <div class="activity-list">
+              <div class="activity-item">
+                <span class="activity-symbol orange">⚑</span>
+                <div><strong>Incidente de demostración</strong><small>Cámara de acceso principal · Evento de ejemplo</small></div>
+                <span class="activity-time">Ejemplo</span>
+              </div>
+              <div class="activity-item">
+                <span class="activity-symbol purple">▣</span>
+                <div><strong>Panel empresarial preparado</strong><small>Interfaz de administración inicializada</small></div>
+                <span class="activity-time">Sistema</span>
+              </div>
+              <div class="activity-item">
+                <span class="activity-symbol gray">◷</span>
+                <div><strong>Esperando conexión de cámaras</strong><small>Los eventos reales aparecerán al conectar el servicio</small></div>
+                <span class="activity-time">Sistema</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h3>Estado de seguridad</h3><p class="muted">Resumen de la organización</p></div>
+            </div>
+            <div class="security-empty">
+              <div class="security-ring">—</div>
+              <strong>Sin datos disponibles</strong>
+              <p>El indicador se calculará cuando el sistema reciba detecciones reales.</p>
+            </div>
+          </article>
+        </section>
+
+        <footer class="footer">
+          <span>HELMET AI · Seguridad inteligente</span>
+          <span>Portal empresarial · Versión de interfaz</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="cameraModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div><p class="eyebrow">CONFIGURACIÓN DE DISPOSITIVO</p><h2>Agregar cámara</h2></div>
+        <button class="modal-close" data-close-modal aria-label="Cerrar">×</button>
+      </div>
+      <form id="cameraForm">
+        <label for="cameraName">Nombre de la cámara</label>
+        <input id="cameraName" name="cameraName" placeholder="Ej. Acceso principal" required maxlength="60">
+
+        <label for="cameraLocation">Ubicación o zona</label>
+        <input id="cameraLocation" name="cameraLocation" placeholder="Ej. Edificio A · Entrada" required maxlength="100">
+
+        <label for="cameraType">Tipo de conexión</label>
+        <select id="cameraType" name="cameraType" required>
+          <option value="network">Cámara IP / RTSP</option>
+          <option value="usb">Cámara USB</option>
+          <option value="mobile">Teléfono como cámara</option>
+        </select>
+
+        <label for="cameraAddress">Dirección de conexión (opcional)</label>
+        <input id="cameraAddress" name="cameraAddress" placeholder="Dirección IP o URL de transmisión">
+
+        <p class="form-hint">El registro se guardará localmente en esta demostración. La conexión real requiere integrar el servicio de cámaras.</p>
+        <div class="modal-actions">
+          <button type="button" class="button button-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="button button-primary">Registrar cámara</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
