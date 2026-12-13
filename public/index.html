@@ -1,14 +1,19 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0b13">
-<meta name="description" content="Helmet AI: supervisión inteligente de seguridad industrial mediante visión artificial.">
-<title>Helmet AI | Intelligent Safety</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b13">
+  <meta name="description" content="Helmet AI: supervisión inteligente de seguridad industrial mediante visión artificial.">
+  <title>Helmet AI | Intelligent Safety</title>
 
-<link rel="stylesheet" href="./helmet-ai.css">
+  <link rel="stylesheet" href="./helmet-ai.css">
+
+  <!-- Supabase y autenticación: cargar una sola vez y en orden -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./supabase-config.js" defer></script>
+  <script src="./helmet-ai.js" defer></script>
 </head>
 
 <body>
@@ -29,22 +34,19 @@
 
     <div class="nav-actions">
       <button class="btn btn-outline login-link" data-modal="loginModal">Iniciar sesión</button>
-      <button class="btn btn-primary" data-modal="purchaseModal">Comprar / Contratar ↗</button>
+      <a class="btn btn-primary" href="./checkout.html">Comprar / Contratar ↗</a>
     </div>
   </div>
 </header>
 
 <main>
+
 <section class="hero" id="inicio">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="kicker">Visión artificial para seguridad industrial</span>
       <h1>Más visibilidad.<br><span class="gradient">Más prevención.</span><br>Una operación conectada.</h1>
-      <p>
-        Helmet AI convierte las cámaras de tu operación en una plataforma
-        de supervisión inteligente. Detecta el uso de casco, organiza tus
-        instalaciones y facilita la revisión de eventos desde un solo lugar.
-      </p>
+      <p>Helmet AI convierte las cámaras de tu operación en una plataforma de supervisión inteligente. Detecta el uso de casco, organiza tus instalaciones y facilita la revisión de eventos desde un solo lugar.</p>
 
       <div class="hero-actions">
         <a class="btn btn-primary" href="#proceso">Descubrir cómo funciona →</a>
@@ -73,16 +75,19 @@
           <div class="cam-scene">👷</div>
           <div class="cam-status">✓ CASCO DETECTADO</div>
         </div>
+
         <div class="cam">
           <div class="cam-label"><span>CAM 02</span><span>PRODUCCIÓN</span></div>
           <div class="cam-scene">🏭</div>
           <div class="cam-status">SUPERVISIÓN DE ZONA</div>
         </div>
+
         <div class="cam">
           <div class="cam-label"><span>CAM 03</span><span>PASILLO B</span></div>
           <div class="cam-scene">🚧</div>
           <div class="cam-status">ÁREA CONFIGURADA</div>
         </div>
+
         <div class="cam">
           <div class="cam-label"><span>CAM 04</span><span>BODEGA</span></div>
           <div class="cam-scene">📦</div>
@@ -95,6 +100,7 @@
         <div class="mini-stat"><strong>Zonas</strong><span>Organización flexible</span></div>
         <div class="mini-stat"><strong>IA</strong><span>Detección visual</span></div>
       </div>
+
       <p class="demo-note">Representación conceptual de la plataforma. No es una transmisión de cámaras reales.</p>
     </div>
   </div>
@@ -115,10 +121,7 @@
     <div class="section-head">
       <span class="kicker">Una plataforma conectada</span>
       <h2>De cámaras aisladas a <span class="gradient">inteligencia operativa.</span></h2>
-      <p>
-        Una experiencia para organizar fuentes de vídeo, supervisar áreas
-        y convertir detecciones en información útil para los equipos de seguridad.
-      </p>
+      <p>Una experiencia para organizar fuentes de vídeo, supervisar áreas y convertir detecciones en información útil para los equipos de seguridad.</p>
     </div>
 
     <div class="feature-grid">
@@ -127,26 +130,31 @@
         <h3>Detección de casco con IA</h3>
         <p>Identificación visual del uso de casco y posibles incumplimientos para facilitar la supervisión.</p>
       </article>
+
       <article class="feature">
         <div class="feature-icon">▦</div>
         <h3>Monitoreo multicámara</h3>
         <p>Organiza vistas en cuadrículas configurables y distribuye cámaras entre diferentes monitores.</p>
       </article>
+
       <article class="feature">
         <div class="feature-icon">⌖</div>
         <h3>Instalaciones y zonas</h3>
         <p>Organiza empresas, edificios, pisos, pasillos y zonas sin confundir ubicación con cobertura.</p>
       </article>
+
       <article class="feature">
         <div class="feature-icon">⇄</div>
         <h3>Seguimiento multicámara</h3>
         <p>Correlaciona detecciones entre cámaras cuando existe información suficiente para hacerlo.</p>
       </article>
+
       <article class="feature">
         <div class="feature-icon">⚑</div>
         <h3>Alertas y evidencias</h3>
         <p>Consulta eventos, revisa evidencias y organiza la atención de posibles incidentes.</p>
       </article>
+
       <article class="feature">
         <div class="feature-icon">⌘</div>
         <h3>Fuentes flexibles</h3>
@@ -171,12 +179,14 @@
         <h3>Integra tus fuentes</h3>
         <p>Conecta cámaras IP mediante infraestructura de red compatible, como switches PoE. También podrás registrar teléfonos como cámaras.</p>
       </article>
+
       <article class="step">
         <span class="step-no">02 / ORGANIZAR</span>
         <div class="step-art">▦</div>
         <h3>Configura tu operación</h3>
         <p>Define instalaciones, pisos, zonas, grupos de cobertura y distribuciones de monitoreo.</p>
       </article>
+
       <article class="step">
         <span class="step-no">03 / SUPERVISAR</span>
         <div class="step-art">◉</div>
@@ -206,7 +216,7 @@
           <li>Detección de uso de casco</li>
           <li>Alertas, evidencias e informes</li>
         </ul>
-        <button class="btn btn-outline" data-modal="purchaseModal">Solicitar información</button>
+        <a class="btn btn-outline" href="./checkout.html?plan=licencia">Solicitar información</a>
       </article>
 
       <article class="price-card featured">
@@ -219,7 +229,7 @@
           <li>Configuración de instalaciones y zonas</li>
           <li>Capacidad técnica por determinar</li>
         </ul>
-        <button class="btn btn-primary" data-modal="purchaseModal">Solicitar propuesta ↗</button>
+        <a class="btn btn-primary" href="./checkout.html?plan=capacidad">Solicitar propuesta ↗</a>
       </article>
 
       <article class="price-card">
@@ -232,9 +242,10 @@
           <li>Capacidad y retención por definir</li>
           <li>Condiciones sujetas a contrato</li>
         </ul>
-        <button class="btn btn-outline" data-modal="purchaseModal">Consultar condiciones</button>
+        <a class="btn btn-outline" href="./checkout.html?plan=almacenamiento">Consultar condiciones</a>
       </article>
     </div>
+
     <p class="muted" style="font-size:11px;text-align:center;margin-top:20px">
       No se publican precios ni paquetes definitivos en esta versión de demostración.
     </p>
@@ -247,7 +258,7 @@
       <span class="kicker">Antes de comenzar</span>
       <h2>Una plataforma.<br><span class="gradient">Tu infraestructura.</span></h2>
       <p class="muted">La compatibilidad y el alcance se revisan durante el proceso de evaluación e implementación.</p>
-      <button class="btn btn-primary" data-modal="purchaseModal">Solicitar evaluación ↗</button>
+      <a class="btn btn-primary" href="./checkout.html?plan=evaluacion">Solicitar evaluación ↗</a>
     </div>
 
     <div class="faq-list">
@@ -255,14 +266,17 @@
         <summary>¿Puedo usar cámaras IP existentes?</summary>
         <p>La integración depende de sus protocolos, acceso a red, resolución y compatibilidad. Se revisa durante la configuración.</p>
       </details>
+
       <details>
         <summary>¿Puedo usar un teléfono como cámara?</summary>
         <p>La arquitectura contempla teléfonos como fuentes de vídeo registradas como cámaras.</p>
       </details>
+
       <details>
         <summary>¿Hay un límite fijo de cámaras?</summary>
         <p>No se establece un límite universal. La capacidad simultánea dependerá de la infraestructura, resolución, carga y recursos disponibles.</p>
       </details>
+
       <details>
         <summary>¿El servicio incluye almacenamiento?</summary>
         <p>El almacenamiento es una modalidad opcional cuyas condiciones se definirán según el servicio contratado.</p>
@@ -279,10 +293,11 @@
         <h2 style="margin:12px 0">Evalúa Helmet AI en tu operación.</h2>
         <p>Solicita información sobre una prueba o una propuesta empresarial.</p>
       </div>
-      <button class="btn btn-primary" data-modal="purchaseModal">Comenzar evaluación ↗</button>
+      <a class="btn btn-primary" href="./checkout.html?plan=evaluacion">Comenzar evaluación ↗</a>
     </div>
   </div>
 </section>
+
 </main>
 
 <footer>
@@ -291,47 +306,73 @@
       <span class="brand-mark">⬡</span>
       <span>HELMET AI<small>INTELLIGENT SAFETY</small></span>
     </a>
+
     <span>© 2026 Helmet AI · Supervisión inteligente de seguridad</span>
+
     <div class="footer-links">
       <a href="#funciones">Plataforma</a>
       <a href="#" data-modal="loginModal">Iniciar sesión</a>
-      <a href="#" data-modal="purchaseModal">Contratar</a>
+      <a href="./checkout.html">Contratar</a>
     </div>
   </div>
 </footer>
 
-<!-- Modal de inicio de sesión: interfaz visual, aún sin autenticación conectada -->
+<!-- MODAL DE INICIO DE SESIÓN -->
 <div class="modal" id="loginModal">
   <div class="modal-card">
     <button class="modal-close" data-close aria-label="Cerrar">×</button>
+
     <span class="kicker">Acceso privado</span>
     <h2 style="margin-top:15px">Iniciar sesión</h2>
     <p>Accede al entorno privado de Helmet AI.</p>
+
     <form id="loginForm">
       <label for="loginEmail">Correo electrónico</label>
-      <input id="loginEmail" type="email" placeholder="nombre@empresa.com" required>
+      <input
+        id="loginEmail"
+        type="email"
+        placeholder="nombre@empresa.com"
+        autocomplete="username"
+        required
+      >
+
       <label for="loginPassword">Contraseña</label>
-      <input id="loginPassword" type="password" placeholder="Tu contraseña" required>
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Tu contraseña"
+        autocomplete="current-password"
+        required
+      >
+
       <button class="btn btn-purple" type="submit">Continuar →</button>
     </form>
-    <p class="form-note" id="loginMessage" role="status" aria-live="polite">Acceso seguro de Helmet AI.</p>
+
+    <p class="form-note" id="loginMessage" role="status" aria-live="polite">
+      Acceso seguro de Helmet AI.
+    </p>
   </div>
 </div>
 
-<!-- Modal de contratación: formulario visual, todavía no procesa pagos -->
+<!-- MODAL DE CONTRATACIÓN -->
 <div class="modal" id="purchaseModal">
   <div class="modal-card">
     <button class="modal-close" data-close aria-label="Cerrar">×</button>
+
     <span class="kicker">Helmet AI para empresas</span>
     <h2 style="margin-top:15px">Solicitar información</h2>
     <p>Déjanos los datos de tu empresa para preparar una evaluación.</p>
+
     <form id="purchaseForm">
       <label for="companyName">Empresa</label>
       <input id="companyName" type="text" placeholder="Nombre de la empresa" required>
+
       <label for="contactName">Persona de contacto</label>
       <input id="contactName" type="text" placeholder="Nombre completo" required>
+
       <label for="contactEmail">Correo electrónico</label>
       <input id="contactEmail" type="email" placeholder="nombre@empresa.com" required>
+
       <label for="cameraCount">Cantidad aproximada de cámaras</label>
       <select id="cameraCount">
         <option value="Por definir">Por definir</option>
@@ -340,15 +381,16 @@
         <option value="26 a 50">26 a 50</option>
         <option value="Más de 50">Más de 50</option>
       </select>
+
       <button class="btn btn-primary" type="submit">Enviar solicitud →</button>
     </form>
-    <p class="form-note">Formulario demostrativo. No procesa pagos ni envía información todavía.</p>
+
+    <p class="form-note">
+      Formulario demostrativo. No procesa pagos ni envía información todavía.
+    </p>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js"></script>
-<script src="./helmet-ai.js"></script>
-
 </body>
 </html>
+```

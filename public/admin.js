@@ -1,5 +1,21 @@
 
 (() => {
+  const DEMO_SESSION_KEY = "helmetDemoSession";
+
+  let demoSession = null;
+
+  try {
+    demoSession = JSON.parse(sessionStorage.getItem(DEMO_SESSION_KEY) || "null");
+  } catch {
+    demoSession = null;
+  }
+
+  if (!demoSession || demoSession.role !== "admin" || demoSession.mode !== "demo") {
+    alert("Debes iniciar sesión como administrador para acceder a este portal.");
+    window.location.replace("./index.html");
+    return;
+  }
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -29,10 +45,16 @@
 
   function toast(message) {
     const node = $("#toast");
+    if (!node) return;
+
     node.textContent = message;
     node.classList.add("show");
+
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove("show"), 2800);
+
+    toastTimer = setTimeout(() => {
+      node.classList.remove("show");
+    }, 2800);
   }
 
   function escapeHTML(value) {
@@ -50,10 +72,13 @@
   }
 
   function renderCompanies() {
-    $("#companyCount").textContent = companies.length;
-    $("#totalCompanies").textContent = companies.length;
-
+    const companyCount = $("#companyCount");
+    const totalCompanies = $("#totalCompanies");
     const tbody = $("#recentCompanies");
+
+    if (companyCount) companyCount.textContent = companies.length;
+    if (totalCompanies) totalCompanies.textContent = companies.length;
+    if (!tbody) return;
 
     if (!companies.length) {
       tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay empresas registradas.</td></tr>';
@@ -72,6 +97,8 @@
 
   function renderActivity(company) {
     const list = $("#activityList");
+    if (!list) return;
+
     const item = document.createElement("div");
     item.className = "activity-row";
 
@@ -97,8 +124,10 @@
       button.classList.toggle("active", button.dataset.view === view);
     });
 
-    $("#pageTitle").textContent = titles[view];
-    $("#sidebar").classList.remove("open");
+    const pageTitle = $("#pageTitle");
+    if (pageTitle) pageTitle.textContent = titles[view];
+
+    $("#sidebar")?.classList.remove("open");
 
     if (view === "companies") {
       renderCompanies();
@@ -108,21 +137,23 @@
   }
 
   function openModal() {
-    $("#companyModal").classList.add("open");
+    $("#companyModal")?.classList.add("open");
   }
 
   function closeModal() {
-    $("#companyModal").classList.remove("open");
+    $("#companyModal")?.classList.remove("open");
   }
 
   document.addEventListener("click", event => {
     const openButton = event.target.closest("[data-open]");
+
     if (openButton) {
       openModal();
       return;
     }
 
     const closeButton = event.target.closest("[data-close]");
+
     if (closeButton) {
       closeModal();
       return;
@@ -134,12 +165,13 @@
     }
 
     const navButton = event.target.closest("[data-view]");
+
     if (navButton) {
       navigate(navButton.dataset.view);
     }
   });
 
-  $("#companyForm").addEventListener("submit", event => {
+  $("#companyForm")?.addEventListener("submit", event => {
     event.preventDefault();
 
     const form = new FormData(event.currentTarget);
@@ -164,14 +196,14 @@
     toast("Empresa registrada en la demostración local.");
   });
 
-  $("#menuToggle").addEventListener("click", () => {
-    $("#sidebar").classList.toggle("open");
+  $("#menuToggle")?.addEventListener("click", () => {
+    $("#sidebar")?.classList.toggle("open");
   });
 
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeModal();
-      $("#sidebar").classList.remove("open");
+      $("#sidebar")?.classList.remove("open");
     }
   });
 
