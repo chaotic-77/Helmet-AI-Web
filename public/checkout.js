@@ -5,59 +5,176 @@
 
   const form = $("#checkoutForm");
   const overlay = $("#successOverlay");
-  const selectedPlan = $("#selectedPlan");
+
+  if (!form || !overlay) return;
+
+  const selectedPlanLabel = $("#selectedPlan");
+
+  function getSelectedPlan() {
+    return $('input[name="plan"]:checked')?.value || "Profesional";
+  }
 
   function updatePlan() {
-    const selected = $('input[name="plan"]:checked');
-    if (!selected) return;
+    const plan = getSelectedPlan();
 
-    selectedPlan.textContent = selected.value;
+    if (selectedPlanLabel) {
+      selectedPlanLabel.textContent = plan;
+    }
 
     $$(".plan-option").forEach(option => {
-      option.classList.toggle(
-        "selected",
-        $("input", option).checked
-      );
+      const input = $("input", option);
+      option.classList.toggle("selected", Boolean(input?.checked));
     });
   }
 
+  // Selección del plan
   $$('input[name="plan"]').forEach(input => {
     input.addEventListener("change", updatePlan);
   });
 
+  // Sincronizar correo de facturación
+  const email = $("#email");
+  const billingEmail = $("#billingEmail");
+  const sameBillingEmail = $("#sameBillingEmail");
+
+  function syncBillingEmail() {
+    if (sameBillingEmail?.checked && email && billingEmail) {
+      billingEmail.value = email.value;
+      billingEmail.readOnly = true;
+      billingEmail.classList.add("readonly-field");
+    } else if (billingEmail) {
+      billingEmail.readOnly = false;
+      billingEmail.classList.remove("readonly-field");
+    }
+  }
+
+  sameBillingEmail?.addEventListener("change", syncBillingEmail);
+  email?.addEventListener("input", syncBillingEmail);
+
+  // Resumen de contratación
+  const businessName = $("#businessName");
+  const locations = $("#locations");
+  const cameraCount = $("#cameraCount");
+
+  function updateSummary() {
+    $("#summaryCompany").textContent =
+      businessName?.value.trim() || "Pendiente";
+
+    $("#summaryLocations").textContent =
+      locations?.value || "1";
+
+    $("#summaryCameras").textContent =
+      cameraCount?.value || "1 - 4";
+  }
+
+  [businessName, locations, cameraCount].forEach(field => {
+    field?.addEventListener("input", updateSummary);
+    field?.addEventListener("change", updateSummary);
+  });
+
+  // Formato visual del número de tarjeta.
+  // El dato solo permanece en el campo mientras el usuario completa
+  // la demostración. Nunca se envía ni se almacena.
+  const cardNumber = $("#cardNumber");
+  const cardExpiry = $("#cardExpiry");
+  const cardCvc = $("#cardCvc");
+
+  cardNumber?.addEventListener("input", () => {
+    let digits = cardNumber.value.replace(/\D/g, "").slice(0, 19);
+    cardNumber.value = digits.replace(/(.{4})/g, "$1 ").trim();
+  });
+
+  cardExpiry?.addEventListener("input", () => {
+    let digits = cardExpiry.value.replace(/\D/g, "").slice(0, 4);
+
+    if (digits.length > 2) {
+      digits = digits.slice(0, 2) + "/" + digits.slice(2);
+    }
+
+    cardExpiry.value = digits;
+  });
+
+  cardCvc?.addEventListener("input", () => {
+    cardCvc.value = cardCvc.value.replace(/\D/g, "").slice(0, 4);
+  });
+
+  // Validación básica del formato de vencimiento.
+  cardExpiry?.addEventListener("change", () => {
+    const value = cardExpiry.value.trim();
+    const match = value.match(/^(\d{2})\/(\d{2})$/);
+
+    if (!value) {
+      cardExpiry.setCustomValidity("Introduce el vencimiento de la tarjeta.");
+      return;
+    }
+
+    if (!match) {
+      cardExpiry.setCustomValidity("Utiliza el formato MM/AA.");
+      return;
+    }
+
+    const month = Number(match[1]);
+
+    if (month < 1 || month > 12) {
+      cardExpiry.setCustomValidity("El mes de vencimiento no es válido.");
+      return;
+    }
+
+    cardExpiry.setCustomValidity("");
+  });
+
+  // Confirmación de la demostración.
   form.addEventListener("submit", event => {
     event.preventDefault();
 
+    syncBillingEmail();
+
     if (!form.reportValidity()) return;
 
-    const data = new FormData(form);
-    const plan = $('input[name="plan"]:checked')?.value || "Profesional";
-
-    const consent = $("#contactConsent").checked;
-
     const request = {
-      company: data.get("businessName"),
-      contact: data.get("contactName"),
-      email: data.get("email"),
-      phone: data.get("phone"),
-      industry: data.get("industry"),
-      country: data.get("country"),
-      plan,
-      cameras: data.get("cameraCount"),
-      locations: data.get("locations"),
-      notes: data.get("notes"),
-      contactConsent: consent
+      company: businessName.value.trim(),
+      commercialName: $("#commercialName").value.trim(),
+      taxId: $("#taxId").value.trim(),
+      industry: $("#industry").value,
+      website: $("#website").value.trim(),
+
+      contact: $("#contactName").value.trim(),
+      position: $("#position").value.trim(),
+      email: email.value.trim(),
+      phone: $("#phone").value.trim(),
+
+      billingAddress: $("#billingAddress").value.trim(),
+      billingCity: $("#billingCity").value.trim(),
+      postalCode: $("#postalCode").value.trim(),
+      billingCountry: $("#billingCountry").value,
+      billingEmail: billingEmail.value.trim(),
+
+      plan: getSelectedPlan(),
+      locations: locations.value,
+      cameraCount: cameraCount.value,
+      notes: $("#notes").value.trim(),
+
+      termsAccepted: $("#terms").checked,
+      accuracyConfirmed: $("#accuracy").checked,
+      contactConsent: $("#contactConsent").checked,
+
+      createdAt: new Date().toISOString(),
+      status: "demo_pending"
     };
 
-    // Preparación de demostración.
-    // La integración real enviará estos datos al backend.
+    // No se incluyen datos de tarjeta en el objeto.
+    // No se envía ni almacena información en esta versión beta.
+
+    console.info("Resumen de contratación de demostración:", request);
+
     $("#successMessage").textContent =
-      `La solicitud para ${request.company} con el plan ${request.plan} está preparada. Esta demostración no la ha enviado ni registrado.`;
+      `Se completó el formulario para ${request.company}. El plan seleccionado es ${request.plan}. La contratación queda pendiente de integración y validación administrativa.`;
 
     overlay.classList.add("open");
   });
 
-  $("#successClose").addEventListener("click", () => {
+  // Cerrar confirmación
+  $("#successClose")?.addEventListener("click", () => {
     overlay.classList.remove("open");
     window.location.href = "./index.html";
   });
@@ -74,5 +191,10 @@
     }
   });
 
+  // Inicialización
   updatePlan();
+  updateSummary();
+  syncBillingEmail();
+
 })();
+
