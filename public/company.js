@@ -1,32 +1,5 @@
 
 (() => {
-  // ==========================================================
-  // VALIDACION DE ACCESO DE DEMOSTRACION
-  // ==========================================================
-
-  const DEMO_SESSION_KEY = "helmetDemoSession";
-
-  let demoSession = null;
-
-  try {
-    demoSession = JSON.parse(
-      sessionStorage.getItem(DEMO_SESSION_KEY) || "null"
-    );
-  } catch {
-    demoSession = null;
-  }
-
-  if (
-    !demoSession ||
-    demoSession.role !== "company" ||
-    demoSession.mode !== "demo" ||
-    demoSession.email !== "empresa@helmetai.demo"
-  ) {
-    alert("Debes iniciar sesión con la cuenta empresarial para acceder a este portal.");
-    window.location.replace("./index.html");
-    return;
-  }
-
   const API_BASE = "https://helmet-ai-web-backend.onrender.com";
 
   const $ = (selector, root = document) => root.querySelector(selector);
