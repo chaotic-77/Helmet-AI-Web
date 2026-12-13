@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b13">
+  <title>Helmet AI | Contratación</title>
+  <link rel="stylesheet" href="./checkout.css">
+  <script src="./checkout.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html">
+      <span class="brand-icon">H</span>
+      <span>HELMET<span>AI</span><small>INTELLIGENT SAFETY</small></span>
+    </a>
+    <div class="top-actions">
+      <span>¿Ya tienes una cuenta?</span>
+      <a class="login-link" href="./company.html">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <main class="checkout-container">
+    <section class="intro">
+      <span class="eyebrow">COMIENZA CON HELMET AI</span>
+      <h1>Protege tu operación.<br><span>Inteligencia en cada cámara.</span></h1>
+      <p>Configura tu organización y solicita el plan que mejor se adapte a tus operaciones.</p>
+    </section>
+
+    <div class="checkout-grid">
+      <section class="form-panel">
+        <div class="step-heading"><span>01</span><div><h2>Datos de la empresa</h2><p>Información de tu organización y contacto principal.</p></div></div>
+
+        <form id="checkoutForm">
+          <div class="field-grid">
+            <div class="field full">
+              <label for="businessName">Nombre de la empresa *</label>
+              <input id="businessName" name="businessName" required maxlength="120" placeholder="Nombre de tu organización">
+            </div>
+            <div class="field">
+              <label for="taxId">Identificación fiscal</label>
+              <input id="taxId" name="taxId" maxlength="40" placeholder="Identificación de la empresa">
+            </div>
+            <div class="field">
+              <label for="industry">Sector industrial *</label>
+              <select id="industry" name="industry" required>
+                <option value="">Seleccionar sector</option>
+                <option>Construcción</option>
+                <option>Manufactura</option>
+                <option>Logística</option>
+                <option>Minería</option>
+                <option>Energía</option>
+                <option>Industria general</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="contactName">Nombre del responsable *</label>
+              <input id="contactName" name="contactName" required maxlength="100" placeholder="Nombre completo">
+            </div>
+            <div class="field">
+              <label for="position">Cargo</label>
+              <input id="position" name="position" maxlength="80" placeholder="Ej. Gerente de seguridad">
+            </div>
+            <div class="field">
+              <label for="email">Correo empresarial *</label>
+              <input id="email" name="email" type="email" required placeholder="nombre@empresa.com">
+            </div>
+            <div class="field">
+              <label for="phone">Teléfono de contacto *</label>
+              <input id="phone" name="phone" type="tel" required maxlength="30" placeholder="+506 0000-0000">
+            </div>
+            <div class="field full">
+              <label for="country">País *</label>
+              <select id="country" name="country" required>
+                <option value="">Seleccionar país</option>
+                <option>Costa Rica</option>
+                <option>Panamá</option>
+                <option>Guatemala</option>
+                <option>Honduras</option>
+                <option>El Salvador</option>
+                <option>Nicaragua</option>
+                <option>Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="section-separator"></div>
+
+          <div class="step-heading"><span>02</span><div><h2>Configuración del servicio</h2><p>Indica las necesidades iniciales de tu organización.</p></div></div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="cameraCount">Cámaras estimadas</label>
+              <select id="cameraCount" name="cameraCount">
+                <option>1 - 5</option>
+                <option selected>6 - 15</option>
+                <option>16 - 30</option>
+                <option>31 - 50</option>
+                <option>Más de 50</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="locations">Centros de trabajo</label>
+              <select id="locations" name="locations">
+                <option>1</option>
+                <option>2 - 5</option>
+                <option>6 - 10</option>
+                <option>Más de 10</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="notes">Requerimientos adicionales</label>
+              <textarea id="notes" name="notes" rows="3" maxlength="1000" placeholder="Cuéntanos sobre tus instalaciones, cámaras y necesidades..."></textarea>
+            </div>
+          </div>
+
+          <div class="section-separator"></div>
+
+          <div class="step-heading"><span>03</span><div><h2>Confirmación</h2><p>Revisa y envía tu solicitud de contratación.</p></div></div>
+
+          <label class="check-row">
+            <input type="checkbox" id="terms" required>
+            <span>He leído y acepto los términos y condiciones y la política de privacidad.</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="contactConsent">
+            <span>Autorizo que el equipo de Helmet AI se comunique conmigo para coordinar la contratación.</span>
+          </label>
+
+          <button class="submit-button" type="submit">Enviar solicitud de contratación →</button>
+          <p class="form-disclaimer">Esta solicitud no realiza cobros ni activa una suscripción automáticamente. El proceso de pago se habilitará mediante la integración correspondiente.</p>
+        </form>
+      </section>
+
+      <aside class="summary-column">
+        <div class="summary-card">
+          <span class="eyebrow">RESUMEN DE CONTRATACIÓN</span>
+          <h2>Tu plan</h2>
+          <div class="plan-options">
+            <label class="plan-option">
+              <input type="radio" name="plan" value="Inicial">
+              <span><b>Inicial</b><small>Para operaciones pequeñas</small></span>
+              <i></i>
+            </label>
+            <label class="plan-option selected">
+              <input type="radio" name="plan" value="Profesional" checked>
+              <span><b>Profesional</b><small>Para operaciones en crecimiento</small></span>
+              <i></i>
+            </label>
+            <label class="plan-option">
+              <input type="radio" name="plan" value="Empresarial">
+              <span><b>Empresarial</b><small>Para operaciones de gran escala</small></span>
+              <i></i>
+            </label>
+            <label class="plan-option">
+              <input type="radio" name="plan" value="Personalizado">
+              <span><b>Personalizado</b><small>Solución adaptada a tu empresa</small></span>
+              <i></i>
+            </label>
+          </div>
+
+          <div class="summary-divider"></div>
+          <div class="summary-line"><span>Plan seleccionado</span><b id="selectedPlan">Profesional</b></div>
+          <div class="summary-line"><span>Precio</span><b>Por cotizar</b></div>
+          <div class="summary-divider"></div>
+          <div class="summary-total"><span>Total</span><strong>Por cotizar</strong></div>
+          <p class="summary-note">Los precios y condiciones comerciales serán confirmados por el equipo de Helmet AI.</p>
+        </div>
+
+        <div class="support-card">
+          <span class="support-icon">✦</span>
+          <h3>¿Necesitas asesoría?</h3>
+          <p>Podemos ayudarte a definir la configuración adecuada para tus instalaciones.</p>
+          <a href="./index.html#contacto">Contactar al equipo →</a>
+        </div>
+      </aside>
+    </div>
+
+    <footer>© Helmet AI · Plataforma de seguridad inteligente</footer>
+  </main>
+
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <span class="eyebrow">SOLICITUD PREPARADA</span>
+      <h2>¡Gracias por tu interés!</h2>
+      <p id="successMessage">Tu solicitud ha sido preparada en esta demostración.</p>
+      <button class="submit-button" id="successClose">Volver al inicio</button>
+    </div>
+  </div>
+</body>
+</html>

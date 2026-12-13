@@ -1,0 +1,268 @@
+/* ==========================================
+   HELMET AI — INTEGRATION PANEL
+========================================== */
+
+#integrationPanel {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 30px;
+  padding: 20px;
+  border: 1px solid rgba(135,82,209,.25);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, #191525, #12101b);
+  min-width: 0;
+}
+
+#integrationPanel h2,
+#integrationPanel h3,
+#integrationPanel h4 {
+  margin-top: 0;
+  color: var(--text);
+}
+
+#integrationPanel p {
+  color: var(--muted);
+}
+
+#integrationPanel button {
+  cursor: pointer;
+}
+
+#integrationPanel input,
+#integrationPanel select {
+  max-width: 100%;
+}
+
+/* Encabezados */
+
+#integrationPanel .panel-heading,
+#integrationPanel .integration-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Estados de conexión */
+
+#integrationPanel .status,
+#integrationPanel .integration-status,
+#integrationPanel .service-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255,255,255,.035);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#integrationPanel .status-dot,
+#integrationPanel .service-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+#integrationPanel .online .status-dot,
+#integrationPanel .online .service-dot,
+#integrationPanel .connected .status-dot {
+  background: #55cf98;
+  box-shadow: 0 0 9px rgba(85,207,152,.35);
+}
+
+#integrationPanel .offline .status-dot,
+#integrationPanel .error .status-dot {
+  background: var(--red);
+}
+
+/* Tarjetas de servicios */
+
+#integrationPanel .integration-grid,
+#integrationPanel .services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 12px;
+}
+
+#integrationPanel .integration-card,
+#integrationPanel .service-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.025);
+}
+
+#integrationPanel .integration-card strong,
+#integrationPanel .service-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+#integrationPanel .integration-card small,
+#integrationPanel .service-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Análisis de imágenes */
+
+#integrationPanel .inference-panel,
+#integrationPanel .analysis-panel {
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0,0,0,.14);
+}
+
+#integrationPanel input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px dashed rgba(181,138,244,.4);
+  border-radius: 9px;
+  color: var(--muted);
+  background: rgba(135,82,209,.06);
+  font-size: 11px;
+}
+
+#integrationPanel input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  background: var(--purple);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#integrationPanel img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  margin: 10px auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #09080e;
+}
+
+#integrationPanel button {
+  min-height: 36px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: white;
+  background: var(--purple);
+  font-size: 11px;
+  font-weight: 750;
+  transition: .18s;
+}
+
+#integrationPanel button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+#integrationPanel button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Resultados */
+
+#integrationPanel .inference-result,
+#integrationPanel .analysis-result,
+#integrationPanel .result-panel,
+#integrationPanel [id*="result"] {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+  overflow-wrap: anywhere;
+}
+
+#integrationPanel .compliant {
+  border-color: rgba(85,207,152,.35);
+  color: #76dfad;
+}
+
+#integrationPanel .non-compliant {
+  border-color: rgba(237,98,107,.4);
+  color: #ff9299;
+}
+
+#integrationPanel .inconclusive {
+  border-color: rgba(244,123,32,.35);
+  color: #ffb16f;
+}
+
+#integrationPanel pre {
+  max-width: 100%;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 8px;
+  color: #d8c8ed;
+  background: #0b0911;
+  font-size: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Mensajes */
+
+#integrationPanel .error-message {
+  padding: 11px;
+  border: 1px solid rgba(237,98,107,.25);
+  border-radius: 8px;
+  color: #ff9ba1;
+  background: rgba(237,98,107,.07);
+  font-size: 11px;
+}
+
+#integrationPanel .success-message {
+  padding: 11px;
+  border: 1px solid rgba(85,207,152,.25);
+  border-radius: 8px;
+  color: #78dfad;
+  background: rgba(85,207,152,.06);
+  font-size: 11px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  #integrationPanel .integration-grid,
+  #integrationPanel .services-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  #integrationPanel {
+    padding: 14px;
+  }
+
+  #integrationPanel .integration-grid,
+  #integrationPanel .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #integrationPanel .panel-heading,
+  #integrationPanel .integration-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

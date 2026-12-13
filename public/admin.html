@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0b13">
+  <title>Helmet AI | Administración</title>
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="./index.html">
+      <span class="brand-icon">H</span>
+      <span>HELMET<span class="orange">AI</span><small>PLATFORM CONTROL</small></span>
+    </a>
+
+    <div class="admin-label"><span class="admin-avatar">SA</span><span><b>Superadministrador</b><small>Control global</small></span></div>
+
+    <p class="nav-label">GENERAL</p>
+    <nav>
+      <button class="nav-link active" data-view="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav-link" data-view="companies">▣ <span>Empresas</span><b id="companyCount">0</b></button>
+      <button class="nav-link" data-view="clients">♙ <span>Clientes</span></button>
+      <button class="nav-link" data-view="subscriptions">▤ <span>Suscripciones</span></button>
+      <button class="nav-link" data-view="sales">↗ <span>Ventas y transacciones</span></button>
+    </nav>
+
+    <p class="nav-label">PLATAFORMA</p>
+    <nav>
+      <button class="nav-link" data-view="products">◈ <span>Planes y productos</span></button>
+      <button class="nav-link" data-view="cameras">▣ <span>Inventario de cámaras</span></button>
+      <button class="nav-link" data-view="users">♙ <span>Usuarios y permisos</span></button>
+      <button class="nav-link" data-view="reports">▥ <span>Reportes globales</span></button>
+      <button class="nav-link" data-view="settings">⚙ <span>Configuración</span></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="system-status"><i></i><span><b>Panel administrativo</b><small>Interfaz preparada</small></span></div>
+      <a href="./index.html" class="logout">← Volver al sitio comercial</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div><small>HELMET AI / ADMINISTRACIÓN</small><h1 id="pageTitle">Dashboard</h1></div>
+      </div>
+      <div class="top-actions">
+        <span class="environment">PANEL GLOBAL</span>
+        <button class="notification">♧</button>
+        <span class="admin-chip">SA · Superadministrador</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="welcome">
+        <div><span class="eyebrow">CENTRO DE CONTROL GLOBAL</span><h2>Administración de Helmet AI</h2><p>Supervisa empresas, clientes, servicios y operaciones de la plataforma.</p></div>
+        <button class="primary-button" data-open="companyModal">＋ Registrar empresa</button>
+      </section>
+
+      <section class="stats">
+        <article class="stat"><span>Empresas registradas</span><b id="totalCompanies">0</b><small>Registro local de demostración</small></article>
+        <article class="stat"><span>Clientes activos</span><b>—</b><small>Pendiente de datos reales</small></article>
+        <article class="stat"><span>Suscripciones</span><b>—</b><small>Pendiente de integración</small></article>
+        <article class="stat"><span>Ingresos registrados</span><b>—</b><small>Sin conexión financiera</small></article>
+      </section>
+
+      <section class="overview-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Empresas recientes</h3><p>Organizaciones registradas en la plataforma</p></div><button class="text-button" data-view="companies">Ver todas →</button></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>EMPRESA</th><th>CONTACTO</th><th>PLAN</th><th>ESTADO</th></tr></thead>
+              <tbody id="recentCompanies"><tr><td colspan="4" class="empty">Todavía no hay empresas registradas.</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel quick-panel">
+          <div class="panel-heading"><div><h3>Acciones rápidas</h3><p>Administración de la plataforma</p></div></div>
+          <button class="quick-action" data-open="companyModal"><span>＋</span><span><b>Registrar empresa</b><small>Crear una organización</small></span></button>
+          <button class="quick-action" data-view="subscriptions"><span>▤</span><span><b>Administrar planes</b><small>Revisar suscripciones</small></span></button>
+          <button class="quick-action" data-view="users"><span>♙</span><span><b>Gestionar usuarios</b><small>Roles y permisos</small></span></button>
+          <button class="quick-action" data-view="reports"><span>▥</span><span><b>Consultar reportes</b><small>Actividad de la plataforma</small></span></button>
+        </article>
+      </section>
+
+      <section class="panel activity-panel">
+        <div class="panel-heading"><div><h3>Actividad administrativa</h3><p>Eventos recientes del panel</p></div></div>
+        <div id="activityList" class="activity-list">
+          <div class="empty">No hay actividad registrada todavía.</div>
+        </div>
+      </section>
+
+      <footer>HELMET AI · Administración central · Interfaz de gestión</footer>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="companyModal">
+  <div class="modal">
+    <div class="modal-heading"><div><span class="eyebrow">NUEVA ORGANIZACIÓN</span><h2>Registrar empresa</h2></div><button class="close-modal" data-close>×</button></div>
+    <form id="companyForm">
+      <label for="companyName">Nombre de la empresa</label>
+      <input id="companyName" name="name" required maxlength="100" placeholder="Nombre comercial">
+      <label for="companyEmail">Correo de contacto</label>
+      <input id="companyEmail" name="email" type="email" required placeholder="contacto@empresa.com">
+      <label for="companyPlan">Plan asignado</label>
+      <select id="companyPlan" name="plan"><option>Inicial</option><option>Profesional</option><option>Empresarial</option><option>Personalizado</option></select>
+      <label for="companyStatus">Estado</label>
+      <select id="companyStatus" name="status"><option>En evaluación</option><option>Activa</option><option>Pendiente</option></select>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close>Cancelar</button><button type="submit" class="primary-button">Registrar empresa</button></div>
+      <p class="form-note">Demostración visual: el registro se guarda localmente. La integración real utilizará Supabase.</p>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+</body>
+</html>
