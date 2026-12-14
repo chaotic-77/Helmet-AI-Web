@@ -1,4 +1,4 @@
-```javascript
+
 (() => {
   "use strict";
 
@@ -152,6 +152,20 @@
         message.textContent = "Acceso autorizado. Redirigiendo...";
       }
 
+      if (roleData.role === "company") {
+        try {
+          const { error: logError } = await supabase
+            .from("company_access_logs")
+            .insert({
+              organization_id: roleData.organization_id
+            });
+
+          if (logError) console.error("Access log:", logError);
+        } catch (logError) {
+          console.error("Access log:", logError);
+        }
+      }
+
       window.location.replace(destination);
 
     } catch (error) {
@@ -171,4 +185,3 @@
   });
 
 })();
-```

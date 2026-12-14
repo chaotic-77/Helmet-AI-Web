@@ -1,33 +1,6 @@
 
 (() => {
-  // ==========================================================
-  // VALIDACION DE ACCESO DE DEMOSTRACION
-  // ==========================================================
-
-  const DEMO_SESSION_KEY = "helmetDemoSession";
-
-  let demoSession = null;
-
-  try {
-    demoSession = JSON.parse(
-      sessionStorage.getItem(DEMO_SESSION_KEY) || "null"
-    );
-  } catch {
-    demoSession = null;
-  }
-
-  if (
-    !demoSession ||
-    demoSession.role !== "company" ||
-    demoSession.mode !== "demo" ||
-    demoSession.email !== "empresa@helmetai.demo"
-  ) {
-    alert("Debes iniciar sesión con la cuenta empresarial para acceder a este portal.");
-    window.location.replace("./index.html");
-    return;
-  }
-
-  const API_BASE = "https://helmet-ai-web-backend.onrender.com";
+  const API_BASE = ["localhost", "127.0.0.1"].includes(window.location.hostname) ? "http://127.0.0.1:5000" : "https://helmet-ai-web-backend.onrender.com";
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -46,18 +19,22 @@
 
   let cameras = [];
   let activeFilter = "all";
+  let cameraSearch = "";
+  let editingCameraId = null;
   let toastTimer;
   let selectedImageUrl = null;
+  let liveCameraStream = null;
+  let liveCameraActive = false;
+  let liveInferenceTimer = null;
+  let liveInferenceInFlight = false;
+  let liveCameraDeviceId = "";
 
-  try {
-    cameras = JSON.parse(
-      localStorage.getItem("helmetCompanyCameras") || "[]"
-    );
+  let cameraOrg = null;
+  let cameraZones = [];
+  let cameraCanWrite = false;
+  let cameraBusy = false;
 
-    if (!Array.isArray(cameras)) cameras = [];
-  } catch {
-    cameras = [];
-  }
+  const cameraDb = window.helmetSupabase;
 
   // ==========================================================
   // UTILIDADES
@@ -110,11 +87,118 @@
     }, 3000);
   }
 
-  function saveCameras() {
-    localStorage.setItem(
-      "helmetCompanyCameras",
-      JSON.stringify(cameras)
-    );
+  async function loadCameras() {
+    if (cameraBusy) return;
+    cameraBusy = true;
+
+    try {
+      const auth = await cameraDb.auth.getUser();
+      if (auth.error) throw auth.error;
+      if (!auth.data.user) throw new Error("Sesion requerida.");
+
+      const userId = auth.data.user.id;
+
+      const role = await cameraDb.from("user_roles")
+        .select("role,organization_id")
+        .eq("user_id", userId)
+        .single();
+
+      if (role.error) throw role.error;
+
+      if (role.data.role !== "company" || !role.data.organization_id) {
+        throw new Error("Empresa no autorizada.");
+      }
+
+      cameraOrg = role.data.organization_id;
+
+      const member = await cameraDb.from("organization_members")
+        .select("role,status")
+        .eq("organization_id", cameraOrg)
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .single();
+
+      if (member.error) throw member.error;
+
+      cameraCanWrite = ["owner", "admin"].includes(member.data.role);
+
+      const results = await Promise.all([
+        cameraDb.from("buildings").select("id,name")
+          .eq("organization_id", cameraOrg),
+        cameraDb.from("floors").select("id,name")
+          .eq("organization_id", cameraOrg),
+        cameraDb.from("zones").select("id,name,building_id,floor_id")
+          .eq("organization_id", cameraOrg),
+        cameraDb.from("cameras").select("*")
+          .eq("organization_id", cameraOrg)
+          .order("created_at")
+      ]);
+
+      for (const result of results) {
+        if (result.error) throw result.error;
+      }
+
+      const buildings = results[0].data;
+      const floors = results[1].data;
+
+      cameraZones = results[2].data.map(zone => ({
+        id: zone.id,
+        label: [
+          buildings.find(b => b.id === zone.building_id)?.name,
+          floors.find(f => f.id === zone.floor_id)?.name,
+          zone.name
+        ].filter(Boolean).join(" / ")
+      })).sort((a,b) => a.label.localeCompare(b.label));
+
+      const select = $("#cameraLocation");
+      const previousZone = select.value;
+
+      select.replaceChildren(
+        new Option("Seleccionar ubicacion", "")
+      );
+
+      for (const zone of cameraZones) {
+        select.add(new Option(zone.label, zone.id));
+      }
+
+      select.value = previousZone;
+
+      const labels = {
+        network: "Camara IP / RTSP",
+        usb: "Camara USB",
+        mobile: "Telefono"
+      };
+
+      cameras = results[3].data.map(row => ({
+        id: row.id,
+        zoneId: row.zone_id,
+        name: row.name,
+        location: cameraZones.find(z => z.id === row.zone_id)?.label || "Zona",
+        type: row.connection_type,
+        typeLabel: labels[row.connection_type],
+        address: row.connection_address || "",
+        enabled: row.enabled,
+        status: "offline",
+        createdAt: row.created_at
+      }));
+
+      renderCameras();
+      return true;
+
+    } catch (error) {
+      cameraOrg = null;
+      cameraCanWrite = false;
+      cameraZones = [];
+      cameras = [];
+      $("#cameraLocation").replaceChildren(
+        new Option("Ubicaciones no disponibles", "")
+      );
+      renderCameras();
+      toast("Error al cargar camaras: " + error.message);
+      return false;
+    } finally {
+      cameraBusy = false;
+    }
   }
 
   // ==========================================================
@@ -403,7 +487,7 @@
     `;
 
     try {
-      const response = await fetch(`${API_BASE}/predict`, {
+      const inferenceStart = performance.now(); const response = await fetch(`${API_BASE}/predict`, {
         method: "POST",
         body: formData
       });
@@ -439,8 +523,9 @@
   // RESULTADOS DEL MOTOR DE INFERENCIA
   // ==========================================================
 
-  function renderInferenceResult(data) {
-    const result = $("#inferenceResult");
+  function renderInferenceResult(data, target = $("#inferenceResult")) {
+    const result = target;
+    if (!result) return;
 
     const status = data.status || "inconclusive";
     const mode = data.mode || "desconocido";
@@ -635,6 +720,249 @@
   }
 
   // ==========================================================
+
+  // PANEL DE MONITOREO EN VIVO: webcam USB local + inferencia remota
+  function openMonitoringPanel(target = null) {
+    closeMonitoringPanel();
+    const panel = document.createElement("section");
+    panel.id = "monitoringWorkspace";
+    panel.className = "workspace-backdrop";
+    panel.innerHTML = `
+      <div class="workspace-panel" role="region" aria-labelledby="monitoringTitle">
+        <header class="workspace-header">
+          <div><p class="eyebrow">CENTRO DE MONITOREO</p><h2 id="monitoringTitle">Monitoreo en vivo</h2><p class="muted">Conecta una webcam USB a este equipo y analiza fotogramas con HELMET AI.</p></div>
+          <button type="button" class="workspace-close" id="closeMonitoringPanel" aria-label="Cerrar panel">×</button>
+        </header>
+        <div class="monitoring-toolbar">
+          <div class="monitoring-device"><label for="liveCameraDevice">Dispositivo de video</label><select id="liveCameraDevice"><option value="">Cámara predeterminada</option></select></div>
+          <div class="monitoring-actions"><button type="button" class="button button-primary" id="startLiveCamera">▶ Iniciar cámara</button><button type="button" class="button button-secondary" id="stopLiveCamera" disabled>■ Detener</button></div>
+        </div>
+        <div class="monitoring-status-row"><span class="status-pill offline" id="liveCameraStatus">Cámara desconectada</span><span class="muted small" id="liveInferenceStatus">La IA está en espera.</span></div>
+        <div class="monitoring-layout">
+          <div class="monitoring-video-card"><div class="monitoring-video-wrap"><video id="liveCameraVideo" autoplay playsinline muted></video><div class="monitoring-video-placeholder" id="liveCameraPlaceholder"><span>◉</span><strong>Vista de cámara</strong><small>Inicia la webcam para mostrar la transmisión.</small></div></div><div class="monitoring-video-footer"><span>Transmisión local del dispositivo</span><span id="liveCameraResolution">—</span></div></div>
+          <aside class="monitoring-analysis panel"><div class="panel-heading"><div><h3>Análisis de HELMET AI</h3><p class="muted">Clases objetivo: hardhat / no_hardhat</p></div></div><div id="liveInferenceResult" class="inference-result" aria-live="polite"><p class="muted">Al iniciar la cámara se enviarán fotogramas al motor de inferencia.</p></div></aside>
+        </div>
+        <p class="monitoring-footnote">La transmisión se muestra desde tu webcam. Se envía una imagen comprimida al backend al finalizar cada ciclo de inferencia; no se transmite audio ni se guarda video.</p>
+      </div>`;
+    const grid = document.querySelector(".camera-grid");
+    if (target) {
+      target.after(panel);
+    } else if (grid) {
+      grid.before(panel);
+    } else {
+      (document.querySelector(".content") || document.body).appendChild(panel);
+    }
+
+    if (!target) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#closeMonitoringPanel")?.addEventListener("click", closeMonitoringPanel);
+    $("#startLiveCamera")?.addEventListener("click", startLiveCamera);
+    $("#stopLiveCamera")?.addEventListener("click", stopLiveCamera);
+    $("#liveCameraDevice")?.addEventListener("change", event => {
+      liveCameraDeviceId = event.target.value;
+      if (liveCameraActive) startLiveCamera();
+    });
+    panel.addEventListener("click", event => { if (event.target === panel) closeMonitoringPanel(); });
+  }
+
+  function closeMonitoringPanel() {
+    const panel = $("#monitoringWorkspace");
+    if (!panel) return;
+    stopLiveCamera();
+    panel.remove();
+  }
+
+  function setLiveCameraStatus(online, message) {
+    const status = $("#liveCameraStatus");
+    if (status) {
+      status.textContent = message;
+      status.classList.toggle("online", online);
+      status.classList.toggle("offline", !online);
+    }
+    const metric = $("#onlineCameras");
+    if (metric) metric.textContent = online ? "1" : "0";
+  }
+
+  async function populateCameraDevices() {
+    const select = $("#liveCameraDevice");
+    if (!select || !navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+      const selected = liveCameraDeviceId;
+      select.innerHTML = '<option value="">Cámara predeterminada</option>' + devices.map((d, i) =>
+        `<option value="${escapeHTML(d.deviceId)}">${escapeHTML(d.label || `Cámara ${i + 1}`)}</option>`).join("");
+      select.value = selected;
+      select.disabled = devices.length === 0;
+    } catch { /* El selector es opcional. */ }
+  }
+
+  async function startLiveCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      toast("Este navegador no permite acceder a la cámara. Abre el portal mediante HTTPS.");
+      return;
+    }
+    stopLiveCamera();
+    const startButton = $("#startLiveCamera");
+    if (startButton) { startButton.disabled = true; startButton.textContent = "Conectando..."; }
+    try {
+      const videoConstraints = liveCameraDeviceId
+        ? { deviceId: { exact: liveCameraDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { width: { ideal: 1280 }, height: { ideal: 720 } };
+      liveCameraStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+      const video = $("#liveCameraVideo");
+      if (!video) throw new Error("No se encontró el visor de cámara.");
+      video.srcObject = liveCameraStream;
+      await video.play();
+      liveCameraActive = true;
+      const settings = liveCameraStream.getVideoTracks()[0]?.getSettings?.() || {};
+      $("#liveCameraResolution").textContent = settings.width && settings.height ? `${settings.width} × ${settings.height}` : "Resolución automática";
+      $("#liveCameraPlaceholder")?.classList.add("hidden");
+      $("#stopLiveCamera").disabled = false;
+      setLiveCameraStatus(true, "Cámara conectada");
+      $("#liveInferenceStatus").textContent = "Preparando análisis de IA...";
+      await populateCameraDevices();
+      liveCameraStream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        if (liveCameraActive) {
+          stopLiveCamera();
+          setLiveCameraStatus(false, "Cámara desconectada");
+          if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = "La transmisión se interrumpió.";
+        }
+      });
+      toast("Webcam conectada. Iniciando análisis de HELMET AI.");
+      captureLiveFrame();
+    } catch (error) {
+      stopLiveCamera();
+      setLiveCameraStatus(false, "No se pudo conectar");
+      if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = error.name === "NotAllowedError"
+        ? "Permiso denegado. Autoriza el acceso a la cámara en el navegador."
+        : error.message || "No fue posible iniciar la cámara.";
+      toast("No se pudo iniciar la webcam.");
+    } finally {
+      if (startButton) { startButton.disabled = false; startButton.textContent = "▶ Iniciar cámara"; }
+    }
+  }
+
+  function stopLiveCamera() {
+    document.getElementById("liveDetectionOverlay")?.remove();
+    liveCameraActive = false;
+    if (liveInferenceTimer) { clearTimeout(liveInferenceTimer); liveInferenceTimer = null; }
+    if (liveCameraStream) { liveCameraStream.getTracks().forEach(track => track.stop()); liveCameraStream = null; }
+    const video = $("#liveCameraVideo");
+    if (video) video.srcObject = null;
+    $("#stopLiveCamera")?.setAttribute("disabled", "");
+    $("#startLiveCamera")?.removeAttribute("disabled");
+    $("#liveCameraPlaceholder")?.classList.remove("hidden");
+    if ($("#liveCameraStatus")) setLiveCameraStatus(false, "Cámara desconectada");
+    if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = "La IA está en espera.";
+  }
+
+
+  function drawLiveBoxes(data, frame, video) {
+    if (!video || !video.isConnected) return;
+
+    const wrap = video.parentElement;
+    wrap.style.position = "relative";
+
+    let overlay = document.getElementById("liveDetectionOverlay");
+
+    if (!overlay) {
+      overlay = document.createElement("canvas");
+      overlay.id = "liveDetectionOverlay";
+      overlay.style.cssText =
+        "position:absolute;pointer-events:none;z-index:10;";
+      wrap.appendChild(overlay);
+    }
+
+    const vr = video.getBoundingClientRect();
+    const wr = wrap.getBoundingClientRect();
+    const scale = Math.min(
+      vr.width / frame.width,
+      vr.height / frame.height
+    );
+
+    const w = frame.width * scale;
+    const h = frame.height * scale;
+
+    overlay.style.left = (vr.left - wr.left + (vr.width-w)/2) + "px";
+    overlay.style.top = (vr.top - wr.top + (vr.height-h)/2) + "px";
+    overlay.style.width = w + "px";
+    overlay.style.height = h + "px";
+
+    overlay.width = frame.width;
+    overlay.height = frame.height;
+
+    const ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    ctx.lineWidth = 3;
+    ctx.font = "bold 15px Arial";
+
+    for (const d of data.all_detections || []) {
+      const name = d.class_name || d.class;
+      const confidence = Number(d.confidence);
+
+      if (!["hardhat", "no_hardhat"].includes(name)) continue;
+      if (confidence < 0.50) continue;
+      if (!Array.isArray(d.xyxy) || d.xyxy.length !== 4) continue;
+
+      const [x1,y1,x2,y2] = d.xyxy.map(Number);
+      const threshold = data.thresholds?.[name] ??
+        (name === "hardhat" ? 0.75 : 0.70);
+
+      const color = confidence < threshold
+        ? "#f59e0b"
+        : name === "hardhat" ? "#22c55e" : "#ef4444";
+
+      const label = (name === "hardhat" ? "CASCO " : "SIN CASCO ")
+        + Math.round(confidence * 100) + "%";
+
+      ctx.strokeStyle = color;
+      ctx.strokeRect(x1,y1,x2-x1,y2-y1);
+
+      const labelY = Math.max(0,y1-22);
+      ctx.fillStyle = color;
+      ctx.fillRect(x1,labelY,ctx.measureText(label).width+10,22);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(label,x1+5,labelY+16);
+    }
+  }
+
+async function captureLiveFrame() {
+    if (!liveCameraActive || liveInferenceInFlight) return;
+    const video = $("#liveCameraVideo");
+    const result = $("#liveInferenceResult");
+    if (!video || !result || !video.videoWidth || !video.videoHeight) { scheduleNextLiveFrame(); return; }
+    liveInferenceInFlight = true;
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 768 / video.videoWidth);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    $("#liveInferenceStatus").textContent = "Analizando fotograma...";
+    try {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.76));
+      if (!blob) throw new Error("No se pudo preparar el fotograma.");
+      const formData = new FormData();
+      formData.append("image", blob, "webcam-frame.jpg");
+      const inferenceStart = performance.now(); const response = await fetch(`${API_BASE}/predict`, { method: "POST", body: formData });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || `Error HTTP ${response.status}`);
+      if (!liveCameraActive || !video.isConnected || !video.srcObject) return;
+      console.log("[HELMET AI] Latencia HTTP:", Math.round(performance.now() - inferenceStart), "ms"); console.log("[HELMET AI] Backend:", data.timings); drawLiveBoxes(data, canvas, video);
+      renderInferenceResult(data, result);
+      $("#liveInferenceStatus").textContent = `Último análisis: ${new Date().toLocaleTimeString("es-CR")}`;
+    } catch (error) {
+      document.getElementById("liveDetectionOverlay")?.remove();
+      result.innerHTML = `<div class="inference-error"><strong>Error de inferencia</strong><p>${escapeHTML(error.message)}</p></div>`;
+      if ($("#liveInferenceStatus")) $("#liveInferenceStatus").textContent = "No se pudo analizar el fotograma.";
+    } finally {
+      liveInferenceInFlight = false;
+      scheduleNextLiveFrame();
+    }
+  }
+
+  function scheduleNextLiveFrame() {
+    if (liveCameraActive) liveInferenceTimer = setTimeout(captureLiveFrame, 50);
+  }
+
   // CAMARAS
   // ==========================================================
 
@@ -645,7 +973,7 @@
     const resultCount = $("#cameraResultCount");
 
     if (total) total.textContent = cameras.length;
-    if (online) online.textContent = "0";
+    if (online) online.textContent = liveCameraActive ? "1" : "0";
     if (navCount) navCount.textContent = cameras.length;
 
     if (resultCount) {
@@ -654,11 +982,23 @@
     }
   }
 
+
+  var activeCameraCard = null;
+  var cameraStarting = false;
+
   function renderCameras() {
+    if (activeCameraCard) stopInlineCamera();
     const grid = $("#cameraGrid");
     if (!grid) return;
 
     const filtered = cameras.filter(camera => {
+      const searchable = [
+        camera.name,
+        camera.location,
+        camera.typeLabel
+      ].join(" ").toLowerCase();
+
+      if (!searchable.includes(cameraSearch)) return false;
       if (activeFilter === "online") {
         return camera.status === "online";
       }
@@ -671,6 +1011,11 @@
     });
 
     updateMetrics();
+
+    const count = $("#cameraResultCount");
+    if (count) {
+      count.textContent = `${filtered.length} de ${cameras.length} camaras`;
+    }
 
     if (filtered.length === 0) {
       grid.innerHTML = `
@@ -727,6 +1072,11 @@
 
           <div class="camera-title-row">
             <strong>${escapeHTML(camera.name)}</strong>
+            <button type="button"
+              class="text-button"
+              data-edit-camera="${escapeHTML(camera.id)}">
+              Editar
+            </button>
 
             <button
               class="camera-delete"
@@ -738,6 +1088,13 @@
           <div class="camera-location">
             ⌖ ${escapeHTML(camera.location)}
           </div>
+
+
+          <button type="button"
+            class="button button-primary"
+            data-monitor-camera="${escapeHTML(camera.id)}">
+            Monitorear
+          </button>
 
           <div class="camera-meta">
             <span>Estado: pendiente</span>
@@ -781,13 +1138,89 @@
 
     sidebar?.classList.remove("open");
 
+    window.helmetLocations?.hide();
+
+    if (view === "locations") {
+      window.helmetLocations?.show();
+      return;
+    }
+
+    const cameraView = view === "cameras";
+
+    [".welcome-row", ".metrics-grid", ".lower-grid"].forEach(selector => {
+      const section = $(selector);
+      if (section) section.style.display = cameraView ? "none" : "";
+    });
+
+    const allButton = $('[data-view-link="cameras"]');
+
+    if (allButton) {
+      allButton.dataset.viewLink = cameraView ? "overview" : "cameras";
+      allButton.textContent = cameraView ? "Volver al resumen" : "Ver todas";
+    } else if (!cameraView) {
+      const backButton = $('.section-actions [data-view-link="overview"]');
+      if (backButton) {
+        backButton.dataset.viewLink = "cameras";
+        backButton.textContent = "Ver todas";
+      }
+    }
+
+    if (view === "monitoring") {
+      openMonitoringPanel();
+      return;
+    }
+
     if (view !== "overview" && view !== "cameras") {
       toast(`${titles[view]}: módulo pendiente de integración.`);
     }
   }
 
-  document.addEventListener("click", event => {
+  document.addEventListener("click", async event => {
+    const editButton = event.target.closest("[data-edit-camera]");
+
+    if (editButton) {
+      const camera = cameras.find(item =>
+        item.id === editButton.dataset.editCamera
+      );
+
+      if (!camera) return;
+
+      editingCameraId = camera.id;
+      $("#cameraName").value = camera.name;
+      $("#cameraLocation").value = camera.zoneId;
+      $("#cameraType").value = camera.type;
+      $("#cameraAddress").value = camera.address || "";
+      $("#cameraModal h2").textContent = "Editar camara";
+      $('#cameraForm button[type="submit"]').textContent = "Guardar cambios";
+      openModal("cameraModal");
+      return;
+    }
+
     const openButton = event.target.closest("[data-open-modal]");
+
+    if (openButton?.dataset.openModal === "cameraModal") {
+      if (cameraBusy) {
+        toast("Espera a que termine la operacion actual.");
+        return;
+      }
+
+      if (!(await loadCameras())) return;
+
+      if (!cameraCanWrite) {
+        toast("No tienes permisos para registrar camaras.");
+        return;
+      }
+
+      if (!cameraZones.length) {
+        toast("Primero registra una ubicacion en el modulo Ubicaciones.");
+        return;
+      }
+
+      editingCameraId = null;
+      $("#cameraForm").reset();
+      $("#cameraModal h2").textContent = "Agregar camara";
+      $('#cameraForm button[type="submit"]').textContent = "Registrar camara";
+    }
 
     if (openButton) {
       openModal(openButton.dataset.openModal);
@@ -841,12 +1274,36 @@
     if (deleteButton) {
       const id = deleteButton.dataset.deleteCamera;
 
-      cameras = cameras.filter(camera => camera.id !== id);
+      const selected = cameras.find(camera => camera.id === id);
+      if (!selected) return;
+      if (!confirm(`Eliminar la camara "${selected.name}"?`)) return;
 
-      saveCameras();
-      renderCameras();
+      if (cameraBusy || !cameraOrg || !cameraCanWrite) {
+        toast("Operacion no autorizada o en curso.");
+        return;
+      }
 
-      toast("Cámara eliminada del registro local.");
+      cameraBusy = true;
+
+      try {
+        const result = await cameraDb.from("cameras")
+          .delete()
+          .eq("id", id)
+          .eq("organization_id", cameraOrg)
+          .select("id")
+          .single();
+
+        if (result.error) throw result.error;
+
+        cameras = cameras.filter(camera => camera.id !== id);
+        renderCameras();
+        toast("Camara eliminada de Supabase.");
+
+      } catch (error) {
+        toast("No se pudo eliminar: " + error.message);
+      } finally {
+        cameraBusy = false;
+      }
     }
   });
 
@@ -854,45 +1311,125 @@
   // REGISTRO LOCAL DE CAMARAS
   // ==========================================================
 
-  $("#cameraForm")?.addEventListener("submit", event => {
+  $("#cameraForm")?.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const form = new FormData(event.currentTarget);
-    const type = form.get("cameraType");
+    if (cameraBusy || !cameraOrg || !cameraCanWrite) {
+      toast("Operacion no autorizada o en curso.");
+      return;
+    }
 
-    const typeLabels = {
-      network: "Cámara IP / RTSP",
-      usb: "Cámara USB",
-      mobile: "Teléfono"
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const name = String(form.get("cameraName") || "").trim();
+    const zoneId = String(form.get("cameraLocation") || "");
+    const type = String(form.get("cameraType") || "");
+    const address = String(form.get("cameraAddress") || "").trim();
+
+    if (!name || name.length > 60) {
+      toast("Ingresa un nombre valido.");
+      return;
+    }
+
+    if (!cameraZones.some(zone => zone.id === zoneId)) {
+      toast("Selecciona una zona registrada.");
+      return;
+    }
+
+    if (!["network", "usb", "mobile"].includes(type)) {
+      toast("Tipo de conexion invalido.");
+      return;
+    }
+
+    if (type === "network" && !address) {
+      toast("Ingresa la direccion de la camara IP.");
+      return;
+    }
+
+    if (address.includes("@") || /[?#]/.test(address)) {
+      toast("No ingreses credenciales ni tokens en la direccion.");
+      return;
+    }
+
+    const payload = {
+      zone_id: zoneId,
+      name: name,
+      connection_type: type,
+      connection_address: address || null
     };
 
-    const camera = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name: String(form.get("cameraName")).trim(),
-      location: String(form.get("cameraLocation")).trim(),
-      type,
-      typeLabel: typeLabels[type] || "Cámara",
-      address: String(form.get("cameraAddress") || "").trim(),
-      status: "offline",
-      createdAt: new Date().toISOString()
-    };
+    const id = editingCameraId;
+    const submit = formElement.querySelector('[type="submit"]');
 
-    cameras.push(camera);
+    cameraBusy = true;
+    submit.disabled = true;
+    let saved = false;
 
-    saveCameras();
-    renderCameras();
+    try {
+      let result;
 
-    event.currentTarget.reset();
-    closeModal($("#cameraModal"));
+      if (id) {
+        result = await cameraDb.from("cameras")
+          .update(payload)
+          .eq("id", id)
+          .eq("organization_id", cameraOrg)
+          .select("id")
+          .single();
+      } else {
+        result = await cameraDb.from("cameras")
+          .insert({
+            ...payload,
+            organization_id: cameraOrg
+          })
+          .select("id")
+          .single();
+      }
 
-    toast(
-      "Cámara registrada localmente. Falta integrar su conexión real."
-    );
+      if (result.error) throw result.error;
+
+      saved = true;
+      editingCameraId = null;
+      formElement.reset();
+      closeModal($("#cameraModal"));
+
+    } catch (error) {
+      toast(error.code === "23505"
+        ? "Ya existe una camara con ese nombre y zona."
+        : "No se pudo guardar: " + error.message);
+    } finally {
+      cameraBusy = false;
+      submit.disabled = false;
+    }
+
+    if (saved) {
+      const loaded = await loadCameras();
+      if (loaded) {
+        toast(id ? "Cambios guardados." : "Camara registrada en Supabase.");
+      }
+    }
   });
 
-  $("#refreshCameras")?.addEventListener("click", () => {
+  $("#cameraSearch")?.addEventListener("input", event => {
+    cameraSearch = event.target.value.trim().toLowerCase();
     renderCameras();
-    toast("Registro local actualizado.");
+  });
+
+  $("#clearCameraSearch")?.addEventListener("click", () => {
+    $("#cameraSearch").value = "";
+    cameraSearch = "";
+    activeFilter = "all";
+
+    $$(".filter-tab").forEach(button => {
+      button.classList.toggle("active", button.dataset.filter === "all");
+    });
+
+    renderCameras();
+  });
+
+  $("#refreshCameras")?.addEventListener("click", async () => {
+    if (await loadCameras()) {
+      toast("Registro actualizado desde Supabase.");
+    }
   });
 
   $("#menuToggle")?.addEventListener("click", () => {
@@ -907,6 +1444,8 @@
   });
 
   // ==========================================================
+  window.addEventListener("pagehide", stopLiveCamera);
+
   // INICIALIZACION
   // ==========================================================
 
@@ -924,6 +1463,126 @@
 
   createIntegrationPanel();
   renderCameras();
+  loadCameras();
   checkBackend();
+
+
+
+
+  function updateInlineCamera() {
+    const card = activeCameraCard;
+    if (!card) return;
+
+    const button = card.querySelector("[data-monitor-camera]");
+    const status = card.querySelector(".camera-status");
+    const meta = card.querySelector(".camera-meta");
+
+    if (button) {
+      button.textContent = liveCameraActive ? "Detener" : "Monitorear";
+    }
+
+    if (status) {
+      status.textContent = liveCameraActive
+        ? "EN VIVO"
+        : "SIN TRANSMISION";
+      status.classList.toggle("offline", !liveCameraActive);
+      status.classList.toggle("online", liveCameraActive);
+    }
+
+    if (meta) {
+      meta.textContent = liveCameraActive
+        ? "Estado: conectado | IA activa"
+        : "Estado: desconectado";
+    }
+
+    updateMetrics();
+  }
+
+  function stopInlineCamera() {
+    const card = activeCameraCard;
+
+    stopLiveCamera();
+    updateInlineCamera();
+
+    if (card) {
+      const preview = card.querySelector(".camera-preview");
+      preview?.querySelector("#liveCameraVideo")?.remove();
+      preview?.classList.remove("inline-live");
+    }
+
+    activeCameraCard = null;
+    closeMonitoringPanel();
+  }
+
+  document.addEventListener("click", async event => {
+    const button = event.target.closest("[data-monitor-camera]");
+    if (!button || cameraStarting) return;
+
+    const camera = cameras.find(
+      c => c.id === button.dataset.monitorCamera
+    );
+
+    if (!camera) return;
+
+    if (camera.type !== "usb") {
+      toast("Conexion de red o movil pendiente de integracion.");
+      return;
+    }
+
+    const card = button.closest(".camera-card");
+    const preview = card?.querySelector(".camera-preview");
+
+    if (!preview) return;
+
+    if (activeCameraCard === card && liveCameraActive) {
+      stopInlineCamera();
+      return;
+    }
+
+    cameraStarting = true;
+    button.disabled = true;
+
+    try {
+      stopInlineCamera();
+
+      liveCameraDeviceId = "";
+      openMonitoringPanel(card);
+
+      const panel = document.getElementById("monitoringWorkspace");
+      const video = document.getElementById("liveCameraVideo");
+
+      if (!panel || !video) {
+        throw new Error("No se encontro el reproductor.");
+      }
+
+      panel.hidden = true;
+      panel.style.display = "none";
+
+      preview.appendChild(video);
+      preview.classList.add("inline-live");
+
+      activeCameraCard = card;
+
+      await startLiveCamera();
+
+      if (!liveCameraActive) {
+        stopInlineCamera();
+        return;
+      }
+
+      liveCameraStream.getVideoTracks()[0]?.addEventListener(
+        "ended", stopInlineCamera, { once: true }
+      );
+
+      updateInlineCamera();
+
+    } catch (error) {
+      stopInlineCamera();
+      toast(error.message);
+    } finally {
+      cameraStarting = false;
+      button.disabled = false;
+    }
+  });
 
 })();

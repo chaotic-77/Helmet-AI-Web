@@ -124,7 +124,7 @@
   });
 
   // Confirmación de la demostración.
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
 
     syncBillingEmail();
@@ -162,13 +162,38 @@
       status: "demo_pending"
     };
 
-    // No se incluyen datos de tarjeta en el objeto.
-    // No se envía ni almacena información en esta versión beta.
 
-    console.info("Resumen de contratación de demostración:", request);
+    const db = window.helmetSupabase;
+    if (!db) {
+      alert("Servicio de contratacion no disponible.");
+      return;
+    }
 
-    $("#successMessage").textContent =
-      `Se completó el formulario para ${request.company}. El plan seleccionado es ${request.plan}. La contratación queda pendiente de integración y validación administrativa.`;
+    const button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+
+    try {
+      const { error } = await db.from("contract_requests").insert({
+        company_name: request.company,
+        contact_name: request.contact,
+        email: request.email,
+        plan: request.plan,
+        locations: String(request.locations),
+        camera_count: String(request.cameraCount),
+        terms_accepted: request.termsAccepted
+      });
+
+      if (error) throw error;
+
+      $("#successMessage").textContent =
+        "Solicitud registrada para " + request.company +
+        ". Pendiente de revision administrativa. No se ha realizado ningun cobro.";
+    } catch (error) {
+      alert("No se pudo registrar la solicitud: " + error.message);
+      return;
+    } finally {
+      if (button) button.disabled = false;
+    }
 
     overlay.classList.add("open");
   });

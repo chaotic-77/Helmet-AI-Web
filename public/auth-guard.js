@@ -36,6 +36,25 @@
       sessionStorage.removeItem("helmetOrganizationId");
       location.replace(loginUrl);
     });
-    document.body.appendChild(logout);
+    const existingLogout = document.querySelector(".logout-link");
+
+    if (existingLogout) {
+      existingLogout.addEventListener("click", async event => {
+        event.preventDefault();
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+          alert("No se pudo cerrar la sesion. Intenta nuevamente.");
+          return;
+        }
+
+        sessionStorage.removeItem("helmetAuthRole");
+        sessionStorage.removeItem("helmetOrganizationId");
+        location.replace(loginUrl);
+      });
+    } else {
+      document.body.appendChild(logout);
+    }
   })();
 })();

@@ -10,9 +10,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="./supabase-config.js" defer></script>
 <script src="./auth-guard.js" defer></script>
+<script src="./company-locations.js" defer></script>
 <script src="./company.js" defer></script>
 </head>
-<body>
+<body data-required-role="company">
   <div class="app">
 
     <aside class="sidebar" id="sidebar">
@@ -123,6 +124,17 @@
         </section>
 
         <section class="camera-toolbar">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="cameraSearch"
+              type="search"
+              aria-label="Buscar camaras"
+              placeholder="Buscar camara o zona..."
+              style="background:#171421;color:inherit;border:1px solid #ffffff25;border-radius:8px;padding:10px;max-width:100%">
+            <button type="button"
+              class="button button-secondary"
+              id="clearCameraSearch">Limpiar</button>
+          </div>
+
           <div class="filter-tabs">
             <button class="filter-tab active" data-filter="all">Todas</button>
             <button class="filter-tab" data-filter="online">Conectadas</button>
@@ -196,7 +208,9 @@
         <input id="cameraName" name="cameraName" placeholder="Ej. Acceso principal" required maxlength="60">
 
         <label for="cameraLocation">Ubicación o zona</label>
-        <input id="cameraLocation" name="cameraLocation" placeholder="Ej. Edificio A · Entrada" required maxlength="100">
+        <select id="cameraLocation" name="cameraLocation" required>
+    <option value="">Seleccionar ubicacion</option>
+</select>
 
         <label for="cameraType">Tipo de conexión</label>
         <select id="cameraType" name="cameraType" required>
@@ -208,7 +222,7 @@
         <label for="cameraAddress">Dirección de conexión (opcional)</label>
         <input id="cameraAddress" name="cameraAddress" placeholder="Dirección IP o URL de transmisión">
 
-        <p class="form-hint">El registro se guardará localmente en esta demostración. La conexión real requiere integrar el servicio de cámaras.</p>
+        <p class="form-hint">El registro se guarda en Supabase. Selecciona una zona existente. No incluyas contrasenas en la direccion.</p>
         <div class="modal-actions">
           <button type="button" class="button button-secondary" data-close-modal>Cancelar</button>
           <button type="submit" class="button button-primary">Registrar cámara</button>
@@ -220,3 +234,4 @@
   <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
+<script async data-explicit-opt-in="true" data-deployment-id="dpl_Gmx3bFeyCkr99qyomtFbvufot19i" src="https://vercel.live/_next-live/feedback/feedback.js"></script>

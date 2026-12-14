@@ -1,211 +1,216 @@
 
 (() => {
-  const DEMO_SESSION_KEY = "helmetDemoSession";
+  const slides = [
+    {
+      title: "HELMET AI",
+      description: "Inteligencia artificial aplicada a la seguridad industrial.",
+      items: [
+        "Supervision del uso de cascos industriales.",
+        "Monitoreo centralizado de instalaciones.",
+        "Deteccion automatizada de incumplimientos."
+      ]
+    },
+    {
+      title: "Motor de inteligencia artificial",
+      description: "Deteccion de objetos mediante YOLO26s y ONNX Runtime.",
+      items: [
+        "Clases: hardhat y no_hardhat.",
+        "Procesamiento local de imagenes.",
+        "Resultados: cumple, no cumple e indeterminado."
+      ]
+    },
+    {
+      title: "Empresas y ubicaciones",
+      description: "Administracion independiente de cada organizacion.",
+      items: [
+        "Empresas, edificios, pisos y zonas.",
+        "Registro y administracion de camaras.",
+        "Autenticacion y permisos mediante Supabase."
+      ]
+    },
+    {
+      title: "Monitoreo inteligente",
+      description: "Supervision visual con deteccion automatizada.",
+      items: [
+        "Monitoreo USB individual operativo.",
+        "Visualizacion de recuadros de deteccion.",
+        "Camaras IP, moviles y monitoreo simultaneo en integracion."
+      ]
+    },
+    {
+      title: "Registro comercial",
+      description: "Control de solicitudes, contrataciones y accesos.",
+      items: []
+    }
+  ];
 
-  let demoSession = null;
+  let current = 0;
+  const $ = id => document.getElementById(id);
 
-  try {
-    demoSession = JSON.parse(sessionStorage.getItem(DEMO_SESSION_KEY) || "null");
-  } catch {
-    demoSession = null;
+  async function loadCommercial(content, status) {
+    status.textContent = "Consultando Supabase...";
+
+    try {
+      const db = window.helmetSupabase;
+      if (!db) throw new Error("Supabase no disponible.");
+
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError || !auth.user) throw new Error("Sesion no disponible.");
+
+      const role = await db.from("user_roles")
+        .select("role")
+        .eq("user_id", auth.user.id)
+        .single();
+
+      if (role.error || role.data?.role !== "admin") {
+        throw new Error("Acceso no autorizado.");
+      }
+
+      const [contracts, accesses] = await Promise.all([
+        db.from("contract_requests").select("*")
+          .order("created_at", { ascending: false }).limit(100),
+        db.from("company_access_logs").select("*")
+          .order("created_at", { ascending: false }).limit(100)
+      ]);
+
+      if (contracts.error) throw contracts.error;
+      if (accesses.error) throw accesses.error;
+      if (current !== 4 || !status.isConnected) return;
+
+      status.textContent = "Registro comercial conectado a Supabase.";
+
+      function add(tag, text, parent = content) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        parent.appendChild(node);
+        return node;
+      }
+
+      add("h3", "Solicitudes recientes: " + contracts.data.length);
+
+      for (const request of contracts.data) {
+        const row = add("div", "");
+        row.className = "presentation-item";
+
+        add("strong", request.company_name, row);
+        add("p", request.contact_name + " | " + request.email, row);
+        add("p", "Plan: " + request.plan +
+          " | Camaras: " + request.camera_count, row);
+        add("p", new Date(request.created_at).toLocaleString(), row);
+
+        const select = document.createElement("select");
+
+        for (const [value, label] of [
+          ["pending", "Pendiente"],
+          ["approved", "Aprobada"],
+          ["rejected", "Rechazada"]
+        ]) {
+          const option = add("option", label, select);
+          option.value = value;
+        }
+
+        select.value = request.status;
+        row.appendChild(select);
+
+        const save = add("button", "Guardar estado", row);
+        save.className = "secondary-button";
+
+        save.addEventListener("click", async () => {
+          save.disabled = true;
+          try {
+            const result = await db.from("contract_requests")
+              .update({ status: select.value })
+              .eq("id", request.id)
+              .select("id")
+              .single();
+
+            if (result.error) throw result.error;
+            render();
+          } catch (error) {
+            alert(error.message);
+          } finally {
+            save.disabled = false;
+          }
+        });
+      }
+
+      if (!contracts.data.length) {
+        add("p", "No hay solicitudes registradas.");
+      }
+
+      add("h3", "Accesos empresariales recientes: " + accesses.data.length);
+
+      for (const access of accesses.data) {
+        const row = add("div", "");
+        row.className = "presentation-item";
+        add("strong", new Date(access.created_at).toLocaleString(), row);
+        add("p", "Usuario: " + access.user_id, row);
+        add("p", "Empresa: " + access.organization_id, row);
+      }
+
+      if (!accesses.data.length) {
+        add("p", "No hay accesos registrados.");
+      }
+
+    } catch (error) {
+      status.textContent = "Error: " + error.message;
+    }
   }
 
-  if (!demoSession || demoSession.role !== "admin" || demoSession.mode !== "demo") {
-    alert("Debes iniciar sesión como administrador para acceder a este portal.");
-    window.location.replace("./index.html");
-    return;
-  }
+  function render() {
+    const slide = slides[current];
+    $("slideNumber").textContent = "HELMET AI / 0" + (current + 1);
+    $("slideTitle").textContent = slide.title;
+    $("slideDescription").textContent = slide.description;
+    $("slideCounter").textContent = (current + 1) + " / " + slides.length;
+    $("pageTitle").textContent = slide.title;
 
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const content = $("slideContent");
+    content.replaceChildren();
 
-  const titles = {
-    dashboard: "Dashboard",
-    companies: "Empresas",
-    clients: "Clientes",
-    subscriptions: "Suscripciones",
-    sales: "Ventas y transacciones",
-    products: "Planes y productos",
-    cameras: "Inventario de cámaras",
-    users: "Usuarios y permisos",
-    reports: "Reportes globales",
-    settings: "Configuración"
-  };
-
-  let companies = [];
-
-  try {
-    companies = JSON.parse(localStorage.getItem("helmetAdminCompanies") || "[]");
-    if (!Array.isArray(companies)) companies = [];
-  } catch {
-    companies = [];
-  }
-
-  let toastTimer;
-
-  function toast(message) {
-    const node = $("#toast");
-    if (!node) return;
-
-    node.textContent = message;
-    node.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-      node.classList.remove("show");
-    }, 2800);
-  }
-
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[character]);
-  }
-
-  function save() {
-    localStorage.setItem("helmetAdminCompanies", JSON.stringify(companies));
-  }
-
-  function renderCompanies() {
-    const companyCount = $("#companyCount");
-    const totalCompanies = $("#totalCompanies");
-    const tbody = $("#recentCompanies");
-
-    if (companyCount) companyCount.textContent = companies.length;
-    if (totalCompanies) totalCompanies.textContent = companies.length;
-    if (!tbody) return;
-
-    if (!companies.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay empresas registradas.</td></tr>';
-      return;
+    for (const item of slide.items) {
+      const row = document.createElement("div");
+      row.className = "presentation-item";
+      row.textContent = item;
+      content.appendChild(row);
     }
 
-    tbody.innerHTML = companies.slice(-5).reverse().map(company => `
-      <tr>
-        <td><b>${escapeHTML(company.name)}</b></td>
-        <td>${escapeHTML(company.email)}</td>
-        <td>${escapeHTML(company.plan)}</td>
-        <td><span class="status ${company.status === "Activa" ? "active" : ""}">${escapeHTML(company.status)}</span></td>
-      </tr>
-    `).join("");
-  }
+    if (current === 4) {
+      const status = document.createElement("p");
+      status.id = "commercialStatus";
+      status.textContent = "Conexion del registro comercial pendiente.";
+      content.appendChild(status);
+      loadCommercial(content, status);
+    }
 
-  function renderActivity(company) {
-    const list = $("#activityList");
-    if (!list) return;
-
-    const item = document.createElement("div");
-    item.className = "activity-row";
-
-    item.innerHTML = `
-      <span class="activity-icon">▣</span>
-      <div>
-        <b>Empresa registrada: ${escapeHTML(company.name)}</b>
-        <small>${escapeHTML(company.email)} · ${escapeHTML(company.plan)}</small>
-      </div>
-      <span class="activity-time">Ahora</span>
-    `;
-
-    const empty = list.querySelector(".empty");
-    if (empty) list.innerHTML = "";
-
-    list.prepend(item);
-  }
-
-  function navigate(view) {
-    if (!titles[view]) return;
-
-    $$(".nav-link").forEach(button => {
-      button.classList.toggle("active", button.dataset.view === view);
+    document.querySelectorAll("[data-slide]").forEach(button => {
+      button.classList.toggle("active", Number(button.dataset.slide) === current);
     });
 
-    const pageTitle = $("#pageTitle");
-    if (pageTitle) pageTitle.textContent = titles[view];
-
-    $("#sidebar")?.classList.remove("open");
-
-    if (view === "companies") {
-      renderCompanies();
-    } else if (view !== "dashboard") {
-      toast(`${titles[view]}: sección pendiente de conectar con los servicios existentes.`);
-    }
+    $("previousSlide").disabled = current === 0;
+    $("nextSlide").disabled = current === slides.length - 1;
   }
 
-  function openModal() {
-    $("#companyModal")?.classList.add("open");
-  }
-
-  function closeModal() {
-    $("#companyModal")?.classList.remove("open");
-  }
-
-  document.addEventListener("click", event => {
-    const openButton = event.target.closest("[data-open]");
-
-    if (openButton) {
-      openModal();
-      return;
-    }
-
-    const closeButton = event.target.closest("[data-close]");
-
-    if (closeButton) {
-      closeModal();
-      return;
-    }
-
-    if (event.target === $("#companyModal")) {
-      closeModal();
-      return;
-    }
-
-    const navButton = event.target.closest("[data-view]");
-
-    if (navButton) {
-      navigate(navButton.dataset.view);
-    }
+  document.querySelectorAll("[data-slide]").forEach(button => {
+    button.addEventListener("click", () => {
+      current = Number(button.dataset.slide);
+      render();
+      $("sidebar")?.classList.remove("open");
+    });
   });
 
-  $("#companyForm")?.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const form = new FormData(event.currentTarget);
-
-    const company = {
-      id: `${Date.now()}`,
-      name: String(form.get("name")).trim(),
-      email: String(form.get("email")).trim(),
-      plan: String(form.get("plan")),
-      status: String(form.get("status")),
-      createdAt: new Date().toISOString()
-    };
-
-    companies.push(company);
-    save();
-    renderCompanies();
-    renderActivity(company);
-
-    event.currentTarget.reset();
-    closeModal();
-
-    toast("Empresa registrada en la demostración local.");
+  $("previousSlide").addEventListener("click", () => {
+    if (current > 0) { current--; render(); }
   });
 
-  $("#menuToggle")?.addEventListener("click", () => {
-    $("#sidebar")?.classList.toggle("open");
+  $("nextSlide").addEventListener("click", () => {
+    if (current < slides.length - 1) { current++; render(); }
   });
 
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      closeModal();
-      $("#sidebar")?.classList.remove("open");
-    }
+  $("menuToggle")?.addEventListener("click", () => {
+    $("sidebar")?.classList.toggle("open");
   });
 
-  renderCompanies();
+  document.querySelector(".notification")?.remove();
+  render();
 })();
