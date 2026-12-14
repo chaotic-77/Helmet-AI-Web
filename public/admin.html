@@ -11,6 +11,8 @@
 <script src="./supabase-config.js" defer></script>
 <script src="./auth-guard.js" defer></script>
 <script src="./admin.js" defer></script>
+<link rel="stylesheet" href="./exposicion.css">
+<script src="./exposicion.js" defer></script>
 </head>
 <body>
 <div class="layout">
@@ -31,7 +33,7 @@
       <button class="nav-link" data-slide="3">04 - Monitoreo</button>
       <button class="nav-link" data-slide="4">05 - Registro comercial</button>
     </nav>
-    <div class="sidebar-bottom">
+    <p class="nav-label">EXPOSICIÓN ACADÉMICA</p><nav><button class="nav-link" id="openExpo">▣ Presentación del proyecto</button></nav><div class="sidebar-bottom">
       <div class="system-status"><i></i><span><b>Panel administrativo</b><small>Interfaz preparada</small></span></div>
       <a href="./index.html" class="logout">← Volver al sitio comercial</a>
     </div>
@@ -63,7 +65,7 @@
           <button class="primary-button" id="nextSlide">Siguiente</button>
         </div>
       </section>
-      <footer>HELMET AI - Administracion central</footer>
+      <section id="expo" class="panel" hidden><div class="expo-toolbar"><button id="closeExpo" class="secondary-button">Volver al administrador</button><button id="fullExpo" class="primary-button">Pantalla completa</button><select id="expoIndex" aria-label="Diapositiva"></select></div><article id="expoSlide" aria-live="polite"></article><div class="expo-toolbar"><button id="expoPrev" class="secondary-button">Anterior</button><span id="expoCount"></span><button id="expoNext" class="primary-button">Siguiente</button></div><p><a href="/index.html">Ir al acceso empresarial para la demostración</a></p></section><footer>HELMET AI - Administracion central</footer>
     </div>
   </main>
 </div>
