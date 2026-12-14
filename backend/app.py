@@ -1,5 +1,6 @@
 
 import io
+import time
 import os
 import uuid
 import pathlib
@@ -142,7 +143,7 @@ def is_allowed(
     return False
 
 
-def save_uploaded_image_as_jpg(file_storage) -> tuple[str, str]:
+def decode_uploaded_image(file_storage):
     """
     Convierte imágenes soportadas a JPG.
 
@@ -167,9 +168,6 @@ def save_uploaded_image_as_jpg(file_storage) -> tuple[str, str]:
             "Pillow no está instalado. Instálalo con: pip install pillow"
         )
 
-    temp_name = f"{uuid.uuid4().hex}.jpg"
-    temp_path = os.path.join(UPLOAD_DIR, temp_name)
-
     try:
         img = Image.open(io.BytesIO(raw_bytes))
 
@@ -187,13 +185,7 @@ def save_uploaded_image_as_jpg(file_storage) -> tuple[str, str]:
         if img.mode != "RGB":
             img = img.convert("RGB")
 
-        img.save(
-            temp_path,
-            format="JPEG",
-            quality=95
-        )
-
-        return temp_path, original_name
+        return img, original_name
 
     except ValueError:
         raise
@@ -353,6 +345,7 @@ def predict():
         }), 415
 
     temp_path = None
+    request_start = time.perf_counter()
 
     try:
 
@@ -360,9 +353,11 @@ def predict():
         # CONVERSION DE IMAGEN
         # ----------------------------------------------------
 
-        temp_path, safe_original_name = (
-            save_uploaded_image_as_jpg(file)
-        )
+        decode_start = time.perf_counter()
+
+        image, safe_original_name = decode_uploaded_image(file)
+
+        decode_ms = (time.perf_counter() - decode_start) * 1000
 
         # ----------------------------------------------------
         # MODO 1: YOLO LOCAL
@@ -370,7 +365,19 @@ def predict():
 
         if model_ready and model is not None:
 
-            evaluation = inference_engine.evaluate(model.detect(temp_path))
+            inference_start = time.perf_counter()
+            detections = model.detect(image)
+            inference_ms = (time.perf_counter() - inference_start) * 1000
+
+            evaluation = inference_engine.evaluate(detections)
+
+            timings = {
+                "decode_ms": round(decode_ms, 2),
+                "inference_ms": round(inference_ms, 2),
+                "total_ms": round(
+                    (time.perf_counter() - request_start) * 1000, 2
+                ),
+            }
 
             return jsonify({
                 "ok": True,
@@ -378,7 +385,8 @@ def predict():
                 "model_ready": True,
                 "roboflow_ready": roboflow_ready,
                 "filename": safe_original_name,
-                "normalized_input_format": "jpg",
+                "normalized_input_format": "rgb",
+                "timings": timings,
                 "min_hardhat_confidence": (
                     inference_engine.hardhat_threshold
                 ),

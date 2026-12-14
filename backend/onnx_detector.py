@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import onnxruntime as ort
 from PIL import Image
@@ -6,7 +7,7 @@ from PIL import Image
 class ONNXDetector:
     def __init__(self, model_path):
         options = ort.SessionOptions()
-        options.intra_op_num_threads = 1
+        options.intra_op_num_threads = max(1, int(os.getenv("ONNX_THREADS", "1")))
         options.inter_op_num_threads = 1
         options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
         options.enable_cpu_mem_arena = False
@@ -22,8 +23,11 @@ class ONNXDetector:
         self.size = 640
 
     def detect(self, image_path):
-        with Image.open(image_path) as source:
-            image = source.convert("RGB")
+        if isinstance(image_path, Image.Image):
+            image = image_path.convert("RGB")
+        else:
+            with Image.open(image_path) as source:
+                image = source.convert("RGB")
 
         width, height = image.size
         scale = min(self.size / width, self.size / height)
