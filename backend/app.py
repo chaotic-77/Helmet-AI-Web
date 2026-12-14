@@ -49,7 +49,7 @@ ALLOWED_MIMES = {
 }
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "model", "best.pt")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "best.pt")
 
 UPLOAD_DIR = os.getenv(
     "HELMET_UPLOAD_DIR",
@@ -69,7 +69,7 @@ def load_threshold(variable_name: str, default: str = "0.85") -> float:
         value = float(os.getenv(variable_name, default))
     except (TypeError, ValueError):
         raise ValueError(
-            f"La variable {variable_name} debe ser un número."
+            f"La variable {variable_name} debe ser un nÃºmero."
         )
 
     if not 0.0 <= value <= 1.0:
@@ -139,7 +139,7 @@ def is_allowed(
 
 def save_uploaded_image_as_jpg(file_storage) -> tuple[str, str]:
     """
-    Convierte imágenes soportadas a JPG.
+    Convierte imÃ¡genes soportadas a JPG.
 
     Retorna:
         (ruta_temporal, nombre_original_seguro)
@@ -155,11 +155,11 @@ def save_uploaded_image_as_jpg(file_storage) -> tuple[str, str]:
     raw_bytes = file_storage.read()
 
     if not raw_bytes:
-        raise ValueError("El archivo está vacío.")
+        raise ValueError("El archivo estÃ¡ vacÃ­o.")
 
     if Image is None:
         raise RuntimeError(
-            "Pillow no está instalado. Instálalo con: pip install pillow"
+            "Pillow no estÃ¡ instalado. InstÃ¡lalo con: pip install pillow"
         )
 
     temp_name = f"{uuid.uuid4().hex}.jpg"
@@ -170,7 +170,7 @@ def save_uploaded_image_as_jpg(file_storage) -> tuple[str, str]:
 
         if img.width * img.height > MAX_IMAGE_PIXELS:
             raise ValueError(
-                "La imagen supera el límite de resolución permitido."
+                "La imagen supera el lÃ­mite de resoluciÃ³n permitido."
             )
 
         if ImageOps is not None:
@@ -218,7 +218,7 @@ if YOLO is not None and os.path.exists(MODEL_PATH):
 
 elif YOLO is None:
     model_error = (
-        "Ultralytics no está instalado en el entorno."
+        "Ultralytics no estÃ¡ instalado en el entorno."
     )
 
 else:
@@ -306,7 +306,7 @@ def predict():
     if "image" not in request.files:
         return jsonify({
             "ok": False,
-            "error": "No se envió imagen (campo 'image').",
+            "error": "No se enviÃ³ imagen (campo 'image').",
         }), 400
 
     file = request.files["image"]
@@ -314,7 +314,7 @@ def predict():
     if not file.filename:
         return jsonify({
             "ok": False,
-            "error": "Nombre de archivo vacío.",
+            "error": "Nombre de archivo vacÃ­o.",
         }), 400
 
     original_name = file.filename
@@ -329,7 +329,7 @@ def predict():
             "filename": original_name,
             "mimetype": getattr(file, "mimetype", None),
             "allowed_note": (
-                "El backend intenta convertir imágenes "
+                "El backend intenta convertir imÃ¡genes "
                 "soportadas a JPG antes de inferencia."
             ),
         }), 415
@@ -396,7 +396,7 @@ def predict():
                 return jsonify({
                     "ok": False,
                     "mode": "roboflow",
-                    "error": "Roboflow respondió con error.",
+                    "error": "Roboflow respondiÃ³ con error.",
                     "status_code": response.status_code,
                     "details": response.text,
                 }), 502
