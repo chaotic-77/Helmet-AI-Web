@@ -54,7 +54,7 @@ ALLOWED_MIMES = {
 }
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "model", "best.pt")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "best.pt")
 
 UPLOAD_DIR = os.getenv(
     "HELMET_UPLOAD_DIR",
