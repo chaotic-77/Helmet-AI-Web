@@ -24,9 +24,9 @@ except Exception:
     ImageOps = None
 
 try:
-    from ultralytics import YOLO
+    from onnx_detector import ONNXDetector
 except Exception:
-    YOLO = None
+    ONNXDetector = None
 
 
 # ============================================================
@@ -54,7 +54,7 @@ ALLOWED_MIMES = {
 }
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "models", "best.pt")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "best.onnx")
 
 UPLOAD_DIR = os.getenv(
     "HELMET_UPLOAD_DIR",
@@ -212,18 +212,18 @@ model = None
 model_ready = False
 model_error = None
 
-if YOLO is not None and os.path.exists(MODEL_PATH):
+if ONNXDetector is not None and os.path.exists(MODEL_PATH):
 
     try:
-        model = YOLO(MODEL_PATH)
+        model = ONNXDetector(MODEL_PATH)
         model_ready = True
 
     except Exception as e:
         model_error = str(e)
 
-elif YOLO is None:
+elif ONNXDetector is None:
     model_error = (
-        "Ultralytics no está instalado en el entorno."
+        "ONNX Runtime no está instalado en el entorno."
     )
 
 else:
@@ -247,11 +247,7 @@ inference_engine = InferenceEngine(
 # DISPONIBILIDAD DE ROBOFLOW
 # ============================================================
 
-roboflow_ready = bool(
-    ROBOFLOW_API_KEY
-    and ROBOFLOW_MODEL_ID
-    and InferenceHTTPClient is not None
-)
+roboflow_ready = False
 
 roboflow_client = None
 
@@ -374,7 +370,7 @@ def predict():
 
         if model_ready and model is not None:
 
-            evaluation = inference_engine.predict(temp_path)
+            evaluation = inference_engine.evaluate(model.detect(temp_path))
 
             return jsonify({
                 "ok": True,
@@ -391,70 +387,7 @@ def predict():
             }), 200
 
         # ----------------------------------------------------
-        # MODO 2: ROBOFLOW HOSTED API
-        # ----------------------------------------------------
-
-        if roboflow_ready and roboflow_client is not None:
-
-            # Inferencia directa del modelo alojado; no requiere Workflows.
-            data = roboflow_client.infer(
-                temp_path,
-                model_id=ROBOFLOW_MODEL_ID,
-            )
-
-            if not isinstance(data, dict):
-                raise RuntimeError(
-                    "Roboflow devolvió una respuesta inesperada."
-                )
-
-            predictions = data.get("predictions", [])
-
-            evaluation = inference_engine.process_roboflow(
-                predictions
-            )
-
-            return jsonify({
-                "ok": True,
-                "mode": "roboflow",
-                "model_ready": False,
-                "roboflow_ready": True,
-                "filename": safe_original_name,
-                "normalized_input_format": "jpg",
-                "min_hardhat_confidence": (
-                    inference_engine.hardhat_threshold
-                ),
-                "raw": data,
-                **get_engine_info(),
-                **evaluation,
-            }), 200
-
-        # ----------------------------------------------------
-        # MODO 3: DEMO
-        # ----------------------------------------------------
-
-        evaluation = inference_engine.evaluate([])
-
-        return jsonify({
-            "ok": True,
-            "mode": "demo",
-            "model_ready": False,
-            "roboflow_ready": False,
-            "filename": safe_original_name,
-            "normalized_input_format": "jpg",
-            "min_hardhat_confidence": (
-                inference_engine.hardhat_threshold
-            ),
-            "message": (
-                "DEMO: no hay best.pt local ni variables "
-                "de Roboflow configuradas."
-            ),
-            **get_engine_info(),
-            **evaluation,
-        }), 200
-
-    # --------------------------------------------------------
-    # MANEJO DE ERRORES
-    # --------------------------------------------------------
+        return jsonify({'ok': False, 'error': 'ONNX model unavailable'}), 503
 
     except ValueError as e:
 
@@ -462,15 +395,6 @@ def predict():
             "ok": False,
             "error": str(e),
         }), 400
-
-    except Exception as e:
-
-        app.logger.exception("Error durante la inferencia.")
-        return jsonify({
-            "ok": False,
-            "error": "Falló la inferencia de Roboflow.",
-            "details": str(e),
-        }), 502
 
     except Exception as e:
 

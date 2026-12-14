@@ -2,7 +2,6 @@ Flask==3.0.3
 flask-cors==4.0.1
 gunicorn==22.0.0
 python-dotenv==1.0.1
-inference-sdk==1.10.1
-requests==2.33.0
 pillow>=13.0.0,<14.0.0
-ultralytics==8.4.237
+numpy>=1.26,<3
+onnxruntime==1.32.0
